@@ -44,7 +44,57 @@ server.tool(
 
 // ── Tool 2: Grade readability ─────────────────────────────────────────────────
 // TODO (Module 6, Step 3): Copy the grade_readability tool here from the lesson.
-
+server.tool(
+  "grade_readability",
+  "Grade the readability of a documentation file based on sentence length",
+  {
+    filePath: {
+      type: "string",
+      description: "Path to the documentation file to grade",
+    },
+  },
+  async ({ filePath }) => {
+    const content = fs.readFileSync(filePath, "utf-8");
+    
+    // Remove markdown syntax for cleaner sentence analysis
+    const plainText = content
+      .replace(/```[\s\S]*?```/g, "")  // remove code blocks
+      .replace(/`[^`]+`/g, "code")     // replace inline code
+      .replace(/#+\s/g, "")            // remove heading markers
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"); // simplify links
+    
+    const sentences = plainText.split(/[.!?]+/).filter(s => s.trim().length > 10);
+    const words = plainText.split(/\s+/).filter(w => w.length > 0);
+    const avgSentenceLength = sentences.length > 0 ? words.length / sentences.length : 0;
+    
+    let grade: string;
+    let recommendation: string;
+    if (avgSentenceLength < 15) {
+      grade = "Easy";
+      recommendation = "Good readability for developer audiences.";
+    } else if (avgSentenceLength < 25) {
+      grade = "Moderate";
+      recommendation = "Acceptable. Consider shortening the longest sentences.";
+    } else {
+      grade = "Complex";
+      recommendation = "Too complex. Target sentences under 25 words for developer docs.";
+    }
+    
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({
+          file: filePath,
+          avg_sentence_length: Math.round(avgSentenceLength),
+          grade,
+          recommendation,
+          sentence_count: sentences.length,
+          word_count: words.length
+        }, null, 2)
+      }]
+    };
+  }
+);
 // ── Tool 3: Extract API endpoints ────────────────────────────────────────────
 // TODO (Homework): Add extract_api_endpoints following the same pattern.
 
