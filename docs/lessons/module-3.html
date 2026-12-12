@@ -49,7 +49,7 @@
 
 By the end of Module 3, you will be able to:
 - Name the five elements of an effective prompt and apply each one
-- Explain where skills live and how scope (project, personal, global) affects sharing
+- Explain where skills live and how scope (project or personal) affects sharing
 - Create a working skill from scratch using the RTCCO framework
 - Test and iterate on a skill until it produces consistent, useful output
 - Use `skill-creator` to scaffold or refine a skill
@@ -151,67 +151,64 @@ Ask yourself: which version would you trust on a real doc review?
 
 ## What Agent Skills Are (5 min)
 
-An **Agent Skill** (also called a custom slash command in Claude Code) is a reusable prompt template stored as a markdown file. When you run `/skill-name`, the skill's content is injected into the conversation as instructions — giving the AI a specialized persona and checklist for that task.
+An **Agent Skill** is a reusable set of instructions stored as a markdown file. When you run `/skill-name`, or when Claude decides the skill fits your request, the skill's content is added to the conversation as instructions — giving the AI a specialized persona and checklist for that task. (Claude Code used to call these *custom slash commands*. Commands are now part of skills, and `.claude/commands/` files still work.)
 
-Skills do **not** run code themselves. They guide the AI's behavior. The power comes from combining clear natural-language instructions with the AI's built-in tools (file read, search, and so on).
+Most of a skill's power comes from clear natural-language instructions combined with the AI's built-in tools (file read, search, and so on). A skill folder can also carry a small helper script, such as a word counter, that Claude runs when the instructions tell it to. Your first skills won't need one.
 
-The rule to remember: **use skills for AI judgment, use MCP tools for deterministic logic.**
+The rule to remember: **use skill instructions for AI judgment; use code (a script in the skill, or an MCP tool) for anything that must come out the same every time.**
 
 ---
 
 ## Where Skills Live (5 min)
 
-| Scope | Claude Code path | Cursor path | Commit to Git? |
-|-------|-----------------|-------------|---------------|
-| **Project** (team-shared) | `.claude/commands/<name>.md` | `.cursor/skills/<name>/SKILL.md` | ✅ Yes |
-| **Agent Skill** (project) | `.claude/skills/<name>/SKILL.md` | — | ✅ Yes |
-| **Personal** (you only, one project) | `.claude/commands/user/<name>.md` | — | ❌ No |
-| **Global** (all projects) | `~/.claude/skills/<name>/SKILL.md` | `~/.cursor/skills/<name>/SKILL.md` | N/A |
+| Scope | Who can use it | Claude Code path | Cursor path | Commit to Git? |
+|-------|----------------|-----------------|-------------|---------------|
+| **Project** | Everyone who opens this project | `.claude/skills/<name>/SKILL.md` (or the older `.claude/commands/<name>.md`) | `.cursor/skills/<name>/SKILL.md` | ✅ Yes |
+| **Personal** | Only you, in every project on your computer | `~/.claude/skills/<name>/SKILL.md` | `~/.cursor/skills/<name>/SKILL.md` | ❌ No, it's in your home folder |
 
-> **🔵 Beginner Tip:** Start with a **project skill** so your team can use it. If you use personal project skills in Claude Code, add `.claude/commands/user/` to `.gitignore`.
+> **🔵 Beginner Tip:** Start with a **project skill** so your team can use it. Keep a skill **personal** when it is just for you, such as a skill that reflects your own working habits.
 
-When skill names conflict in Claude Code, **project skills win** over global skills.
+> **Watch out:** a subfolder inside `.claude/commands/`, such as `.claude/commands/user/`, does **not** make a skill private. It only adds a prefix to the name (`/user:my-skill`), and the file is committed with the rest of the project.
 
-Decide now, for the skill you're about to build: project, personal, or global?
+When a personal skill and a project skill have the same name, Claude Code runs **your personal one**. (The order is: an organization's enterprise skills, then personal, then project.) Skills from plugins never clash, because their names carry the plugin prefix, such as `/doc-skills:check-style`.
+
+Decide now, for the skill you're about to build: project or personal?
 
 ---
 
-## Two Skill Formats (5 min)
+## The Skill Folder (5 min)
 
-**Format A — Quick project command.** Fastest to write, and a good choice for your first skill:
-
-```
-your-project/
-└── .claude/
-    └── commands/
-        └── check-api-doc.md    ← filename becomes the /command name
-```
-
-No frontmatter required. The filename is the command.
-
-**Format B — Agent Skill folder.** Recommended when you want to share the skill or have the AI auto-discover it:
+A skill is a **folder** with one required file inside it, `SKILL.md`. The folder name becomes the command name:
 
 ```
 your-project/
 └── .claude/
     └── skills/
-        └── check-api-doc/
-            └── SKILL.md        ← name + description in frontmatter
+        └── check-api-doc/      ← folder name = /check-api-doc
+            └── SKILL.md        ← description at the top, then instructions
 ```
 
-Format B is the successor to Format A. Anthropic's `skill-creator` produces Format B. Format A still works and is fine for quick one-file prompts.
+`SKILL.md` has two parts:
 
-Global skills (Format B in `~/.claude/skills/` or `~/.cursor/skills/`) **require** `name` and `description` frontmatter.
+1. **Frontmatter** — a few lines between `---` markers at the very top. Always write a `description`: it tells Claude what the skill does and when to use it. `name` is optional, because it defaults to the folder name.
+2. **Instructions** — everything below the frontmatter. This is where RTCCO goes.
+
+Why a folder and not a single file? Later you can put helper files next to `SKILL.md`, such as worked examples or a style-guide excerpt, and the skill can point Claude at them. Anthropic's `skill-creator` produces exactly this layout.
+
+> **You may also see `.claude/commands/<name>.md`.** That is the older single-file format, also called a custom slash command. It still works, and the example commands in `sample-project/.claude/commands/` use it. For new skills, use the folder.
 
 ---
 
 ## Anatomy of a Skill File (10 min)
 
-RTCCO is what goes *inside* the file. Here is the same skill written both ways.
-
-**Format A** — `.claude/commands/check-api-doc.md`:
+RTCCO is what goes *inside* the file. Here is a complete `.claude/skills/check-api-doc/SKILL.md`:
 
 ```markdown
+---
+name: check-api-doc
+description: Review API endpoint documentation for required sections and report gaps in a markdown table. Use when checking API doc completeness.
+---
+
 You are a senior technical editor specializing in API documentation.        ← ROLE
 
 Review the API documentation file at: $ARGUMENTS                           ← TASK + INPUT
@@ -241,26 +238,13 @@ Output format:
 After the table, provide a one-sentence summary: "This document is [ready/needs minor work/needs major revision] because..."
 ```
 
-**Format B** — `.claude/skills/check-api-doc/SKILL.md`:
+The `← ROLE` style labels are only for this lesson. Leave them out of your own file.
 
-```markdown
----
-name: check-api-doc
-description: Review API endpoint documentation for required sections and report gaps in a markdown table. Use when checking API doc completeness.
----
+### Writing the `description`
 
-You are a senior technical editor specializing in API documentation.
+The description does two jobs. It shows up next to the command when you type `/`, and Claude reads it to decide whether the skill fits a request you made in plain words, such as "is this API doc complete?". Write it as **what it does + when to use it**, in one or two sentences.
 
-Review the API documentation file at: $ARGUMENTS
-
-Context:
-- Our audience is junior to mid-level developers
-- We follow the Google Developer Style Guide
-
-[... same checklist, constraints, and output format as above ...]
-```
-
-For more starting points, see [`resources/skill-templates.md`](../../resources/skill-templates.md) (six copy-paste templates) and the working examples in `sample-project/.claude/commands/`.
+For more starting points, see [`resources/skill-templates.md`](../../resources/skill-templates.md) (six copy-paste templates; each one goes in a `SKILL.md` below a frontmatter block like the one above).
 
 ### The `$ARGUMENTS` Variable
 
@@ -274,19 +258,27 @@ Without `$ARGUMENTS`, a skill is a one-trick pony. With it, the skill is reusabl
 
 Extended exercises live in [WORKSHOP.md](./WORKSHOP.md). The short version:
 
-### Step 1: Create the Skills Folder (5 min)
+### Step 1: Create the Skill Folder (5 min)
+
+Start Claude Code from the top folder of this course repo (the one that contains `sample-project/`). Then, in your terminal:
 
 ```bash
-mkdir -p .claude/commands
+mkdir -p .claude/skills/check-api-doc
 ```
 
-Cursor users: run `mkdir -p .cursor/skills/check-api-doc` and create `SKILL.md` inside it.
+On Windows PowerShell, use `mkdir .claude\skills\check-api-doc`. Or skip the terminal: ask Claude, *"Create the folder .claude/skills/check-api-doc"*.
 
-### Step 2: Create Your Skill File (15 min)
+Cursor users: run `mkdir -p .cursor/skills/check-api-doc` instead. Everything else is the same.
 
-Create `.claude/commands/check-api-doc.md` using RTCCO. Start from this template — or copy **Template 1** from [`resources/skill-templates.md`](../../resources/skill-templates.md):
+### Step 2: Create Your `SKILL.md` (15 min)
+
+Create `.claude/skills/check-api-doc/SKILL.md` using RTCCO. The file name must be exactly `SKILL.md`, in capitals. Start from this template — or paste **Template 1** from [`resources/skill-templates.md`](../../resources/skill-templates.md) below the frontmatter:
 
 ```markdown
+---
+description: [WHAT the skill does]. Use when [WHEN Claude should reach for it].
+---
+
 You are a [ROLE — be specific about expertise and domain].
 
 Review the documentation at: $ARGUMENTS
@@ -310,9 +302,11 @@ Output:
 [Describe exactly what the output should look like — table, list, report, etc.]
 ```
 
-Adapt it to the task you described in your homework.
+Adapt it to the task you described in your homework. The `---` lines must be the very first line of the file, with nothing above them.
 
 ### Step 3: Test Your Skill (5 min)
+
+Type `/` in Claude Code and check that `check-api-doc` appears in the list with your description. Then run it:
 
 ```
 /check-api-doc sample-project/test-docs/bad-api-doc.md
@@ -322,6 +316,10 @@ Evaluate the output:
 - Did it catch the issues you expected?
 - Did it generate false positives?
 - Is the output format usable?
+
+Now try it without the slash. Ask in plain words: *"Is sample-project/test-docs/bad-api-doc.md a complete API doc?"* If Claude uses your skill, the description is doing its job.
+
+> **Not in the list?** Check three things: the folder is `.claude/skills/check-api-doc/` inside the folder where you started Claude, the file is named exactly `SKILL.md`, and the frontmatter starts on line 1. Then run `/reload-skills`, or restart Claude Code.
 
 ---
 
@@ -357,8 +355,8 @@ Skills are picked up automatically when you add or remove files — no restart n
 
 | ✅ Do | ❌ Don't |
 |-------|---------|
-| Be specific with Role | Write code inside skills — use MCP tools |
-| Set output format explicitly | Exceed ~500 words — split into multiple skills |
+| Be specific with Role | Ask the AI to count or measure by eye — use a script or tool |
+| Set output format explicitly | Let `SKILL.md` grow past ~500 lines — move detail into separate files |
 | Use `$ARGUMENTS` for file input | Duplicate deterministic tool logic |
 | One skill = one task | Leave constraints open-ended |
 
@@ -410,7 +408,7 @@ Then answer its questions in plain language, for example:
 
 ### Step 3: Know what it produces
 
-`skill-creator` writes a Format B Agent Skill — a folder with a `SKILL.md` file inside:
+`skill-creator` writes the same kind of skill folder you just built by hand:
 
 ```
 .claude/
@@ -419,12 +417,7 @@ Then answer its questions in plain language, for example:
       SKILL.md        ← name + description frontmatter, then instructions
 ```
 
-| | Format A | Format B |
-|--|----------|----------|
-| **Location** | `.claude/commands/<name>.md` | `.claude/skills/<name>/SKILL.md` |
-| **Frontmatter** | Optional | `name` + `description` (so Claude knows when it applies) |
-| **How it runs** | You type `/<name>` | `/<name>` **or** auto-invoked when relevant |
-| **Extra files** | Single file | Can bundle helper files in the skill folder |
+Compare its `SKILL.md` with yours. Look at its `description` in particular: it is usually more specific about *when* to use the skill.
 
 ### Step 4: Refine with it
 
@@ -451,7 +444,7 @@ Point `skill-creator` at a skill you already built and ask it to tighten the des
    - `/release-notes` — generate release notes from a changelog or git log
    - `/glossary-check` — flag terms that should be in a glossary
 3. **Install `skill-creator`** (`/plugin install skill-creator@claude-plugins-official`) and use it to build or refine one skill. Compare its output to the one you hand-wrote.
-4. **Browse** the example skills in `sample-project/.claude/commands/` — run `/style-check` on `bad-api-doc.md` and compare the output to your own skill
+4. **Browse** the example commands in `sample-project/.claude/commands/` (older single-file format). Start Claude Code inside `sample-project/` so they load, run `/style-check test-docs/bad-api-doc.md`, and compare the output to your own skill
 5. Come to Module 4 with at least one skill ready — you'll bundle it into a plugin and publish it for the team to install
 
 ---
@@ -462,12 +455,13 @@ Before moving to Module 4, confirm you can:
 
 - [ ] Name the five RTCCO elements from memory
 - [ ] Explain why `$ARGUMENTS` makes a skill reusable
-- [ ] Choose the right skill scope (project, personal, or global) for a given use case
-- [ ] Build a skill file from a blank markdown file
+- [ ] Choose the right skill scope (project or personal) for a given use case
+- [ ] Build a `SKILL.md` from a blank file
 - [ ] Test a skill and iterate based on output quality
 - [ ] Identify which RTCCO element is weakest in a given prompt
 - [ ] Install `skill-creator` and use it to scaffold a skill
-- [ ] Explain the difference between Format A (`.claude/commands/*.md`) and Format B (`.claude/skills/<name>/SKILL.md`)
+- [ ] Create a skill folder with a `SKILL.md` and a `description` that says what it does and when to use it
+- [ ] Recognise the older single-file format (`.claude/commands/<name>.md`) when you see it
 </textarea>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script>

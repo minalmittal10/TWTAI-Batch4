@@ -1,20 +1,20 @@
 {
   "name": "doc-quality-checker",
   "version": "1.0.0",
-  "description": "MCP server for documentation quality checking — training project",
-  "type": "module",
+  "description": "MCP server for checking API documentation quality",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "npx ts-node src/index.ts"
+    "start": "node dist/index.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
-    "zod": "^3.24.4"
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
-    "typescript": "^5.7.3",
-    "@types/node": "^22.12.0",
-    "ts-node": "^10.9.2"
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

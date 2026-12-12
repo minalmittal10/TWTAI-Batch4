@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -9,24 +10,29 @@ const server = new McpServer({
   version: "1.0.0",
 });
 
+// Claude Code tells the server where your project folder is (CLAUDE_PROJECT_DIR).
+// Relative paths are resolved from there.
+function resolveDocPath(filePath: string): string {
+  return path.resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd(), filePath);
+}
+
 // ── Tool 1: Check terminology ─────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "check_terminology",
-  "Flag banned terms in a document and suggest approved alternatives from the team glossary",
   {
-    filePath: {
-      type: "string",
-      description: "Path to the documentation file to check",
-    },
-    glossaryPath: {
-      type: "string",
-      description: "Path to the glossary JSON file (defaults to data/glossary.json)",
-    },
+    title: "Check terminology",
+    description: "Flag banned terms in a document and suggest approved alternatives from the team glossary",
+    inputSchema: z.object({
+      filePath: z.string().describe("Path to the documentation file to check"),
+      glossaryPath: z.string().optional().describe("Path to the glossary JSON file (defaults to data/glossary.json)"),
+    }),
   },
   async ({ filePath, glossaryPath }) => {
-    const resolvedGlossary = glossaryPath || path.join(__dirname, "../data/glossary.json");
-    const content = fs.readFileSync(filePath, "utf-8");
+    const resolvedGlossary = glossaryPath
+      ? resolveDocPath(glossaryPath)
+      : path.join(__dirname, "../data/glossary.json");
+    const content = fs.readFileSync(resolveDocPath(filePath), "utf-8");
 
     type GlossaryEntry = { banned: string; approved: string; note?: string };
     const glossary: GlossaryEntry[] = JSON.parse(fs.readFileSync(resolvedGlossary, "utf-8"));
@@ -51,17 +57,17 @@ server.tool(
 
 // ── Tool 2: Detect passive voice ──────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "detect_passive_voice",
-  "Find passive voice sentences in a documentation file and suggest revisions",
   {
-    filePath: {
-      type: "string",
-      description: "Path to the documentation file to check",
-    },
+    title: "Detect passive voice",
+    description: "Find passive voice sentences in a documentation file and suggest revisions",
+    inputSchema: z.object({
+      filePath: z.string().describe("Path to the documentation file to check"),
+    }),
   },
   async ({ filePath }) => {
-    const content = fs.readFileSync(filePath, "utf-8");
+    const content = fs.readFileSync(resolveDocPath(filePath), "utf-8");
 
     // Strip code blocks and inline code before analysis
     const plainText = content
@@ -71,15 +77,12 @@ server.tool(
       .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
     // Common passive voice patterns: "is/are/was/were/has been/have been + past participle"
-    const passivePattern = /\b(is|are|was|were|has been|have been|will be|can be|should be|must be)\s+\w+ed\b/gi;
+    const passivePattern = /\b(is|are|was|were|has been|have been|will be|can be|should be|must be)\s+\w+ed\b/i;
     const sentences = plainText.split(/[.!?]+/).filter(s => s.trim().length > 10);
 
     const passiveSentences = sentences
       .filter(s => passivePattern.test(s))
       .map(s => s.trim().replace(/\n/g, " "));
-
-    // Reset lastIndex for reuse
-    passivePattern.lastIndex = 0;
 
     return {
       content: [{
@@ -98,26 +101,22 @@ server.tool(
 
 // ── Tool 3: Validate document structure ───────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "validate_doc_structure",
-  "Check that a document has all required sections for its doc type (how-to, reference, tutorial, release-note)",
   {
-    filePath: {
-      type: "string",
-      description: "Path to the documentation file to validate",
-    },
-    docType: {
-      type: "string",
-      description: "The type of document: how-to | reference | tutorial | release-note",
-    },
-    rulesPath: {
-      type: "string",
-      description: "Path to the structure rules JSON file (defaults to data/structure-rules.json)",
-    },
+    title: "Validate doc structure",
+    description: "Check that a document has all required sections for its doc type (how-to, reference, tutorial, release-note)",
+    inputSchema: z.object({
+      filePath: z.string().describe("Path to the documentation file to validate"),
+      docType: z.string().describe("The type of document: how-to | reference | tutorial | release-note"),
+      rulesPath: z.string().optional().describe("Path to the structure rules JSON file (defaults to data/structure-rules.json)"),
+    }),
   },
   async ({ filePath, docType, rulesPath }) => {
-    const resolvedRules = rulesPath || path.join(__dirname, "../data/structure-rules.json");
-    const content = fs.readFileSync(filePath, "utf-8");
+    const resolvedRules = rulesPath
+      ? resolveDocPath(rulesPath)
+      : path.join(__dirname, "../data/structure-rules.json");
+    const content = fs.readFileSync(resolveDocPath(filePath), "utf-8");
 
     type StructureRules = Record<string, { required: string[]; optional: string[] }>;
     const rules: StructureRules = JSON.parse(fs.readFileSync(resolvedRules, "utf-8"));
@@ -129,7 +128,8 @@ server.tool(
           text: JSON.stringify({
             error: `Unknown doc type: "${docType}". Valid types: ${Object.keys(rules).join(", ")}`
           }, null, 2)
-        }]
+        }],
+        isError: true
       };
     }
 
@@ -161,9 +161,14 @@ server.tool(
 
 // ── Resource: Glossary ────────────────────────────────────────────────────────
 
-server.resource(
+server.registerResource(
   "glossary",
   "style-guide://glossary",
+  {
+    title: "Glossary",
+    description: "The approved terms list (banned term → approved alternative) as JSON",
+    mimeType: "application/json",
+  },
   async (uri) => {
     const glossaryPath = path.join(__dirname, "../data/glossary.json");
     const content = fs.readFileSync(glossaryPath, "utf-8");
@@ -179,9 +184,14 @@ server.resource(
 
 // ── Resource: Structure rules ─────────────────────────────────────────────────
 
-server.resource(
+server.registerResource(
   "structure-rules",
   "style-guide://structure-rules",
+  {
+    title: "Structure rules",
+    description: "Required and optional sections per doc type as JSON",
+    mimeType: "application/json",
+  },
   async (uri) => {
     const rulesPath = path.join(__dirname, "../data/structure-rules.json");
     const content = fs.readFileSync(rulesPath, "utf-8");
@@ -200,6 +210,11 @@ server.resource(
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
+  // Log to stderr, never stdout: stdout carries the MCP protocol messages.
+  console.error("style-guide-enforcer running on stdio");
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

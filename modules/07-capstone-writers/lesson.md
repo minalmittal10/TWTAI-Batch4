@@ -5,7 +5,10 @@
 **Duration:** 2 hours | **Prerequisite:** Modules 1–5 (Module 6 helpful, not required)
 **Who this is for:** technical writers, content designers, and docs leads who do **not** write code.
 
-> **Choosing a track.** This is the writers' version of Module 7. It produces the *same* live portfolio site as [`../07-capstone/`](../07-capstone/) but you never write HTML, CSS, or JavaScript, and you never build a language server. If you write code comfortably and want the protocol-level material, take the [engineering track](../07-capstone/lesson.md) instead. Facilitators: run one or the other, not both.
+> **Choosing a track.** This is the writers' version of Module 7. It produces the *same* live portfolio site as [`../07-capstone/`](../07-capstone/) but you never write HTML, CSS, or JavaScript. If you write code comfortably and want the protocol-level material, take the [engineering track](../07-capstone/lesson.md) instead. Facilitators: run one or the other, not both.
+
+
+> **Batch 4 schedule: Day 7.** Day 7 is the whole two-hour session for this module. Do **Part 2 (Set Up)** before class. In class: Part 1 as a 10-minute recap, then Part 3 (20 min), Part 4 (25 min), Part 5 with the browser route (15 min), and Part 6 (`CLAUDE.md`, 15 min). Use the remaining time to polish your site, swap URLs with a peer for feedback, and start your capstone presentation. Part 7 stays optional. Day 8 is a 15-minute refresh of the whole course, followed by capstone presentations.
 
 ---
 
@@ -38,12 +41,11 @@ By the end of this module you will be able to:
 - Direct an **agent** to build a complete website from that data — reviewing its work, not writing it
 - Publish to the web and get a public URL, without using the command line
 - Update the site later by changing **one file**
-- Use a **link checker** on your own docs set and fix what it finds
 - Write a `CLAUDE.md` so Claude follows your conventions in every session
 
 ### What you will *not* be asked to do
 
-No hand-written HTML, CSS, or JavaScript. No terminal, unless you want it. No npm. No JSON-RPC. No language server internals.
+No hand-written HTML, CSS, or JavaScript. No terminal, unless you want it. No npm. No JSON-RPC.
 
 You will **read** code that Claude produces and judge whether it's right. That's editing, and you're already good at it.
 
@@ -394,52 +396,7 @@ Run `/init` and Claude will draft one by reading your project — then **trim it
 
 ---
 
-## Part 7: A Link Checker for Your Real Docs (15 min)
-
-One idea from the engineering track is genuinely valuable to you, so here it is with none of the plumbing.
-
-### Your docs already contain a graph
-
-Think about your documentation set:
-
-```
-  a heading   ══ is a ══►  a DESTINATION     ## Authentication  →  #authentication
-  a link      ══ points to ══►  a heading    [see auth](./api.md#authentication)
-```
-
-Every heading is somewhere you can link *to*. Every link is a pointer *at* one. Together they form a map of your docs — and a program can walk that map and tell you every place it's broken.
-
-### What it catches that review never does
-
-| Problem | Why humans miss it |
-|---|---|
-| **Broken links** | The target page was renamed six months ago in a different PR |
-| **Dead anchors** | The page exists; the heading it points at was reworded |
-| **Duplicate headings** | Two `## Authentication` sections — the second silently becomes `#authentication-1`, so *every* link to `#authentication` lands on the first one |
-| **Orphan pages** | Nothing links to them; navigation can't reach them |
-
-That third one is the killer. Nobody catches it by reading. It's invisible until a reader ends up on the wrong section and doesn't tell you.
-
-### Run it on your own docs — now
-
-A working checker ships with this course. It needs no setup:
-
-```bash
-cd modules/07-capstone/docs-lsp
-node scan.js /path/to/your/docs/folder
-```
-
-Point it at a real docs folder you own. Read what it finds. **Fix at least one thing.**
-
-> **What the first real run on this course repo found:** two `## macOS` headings in the setup guide, meaning the second is silently `#macos-1`. Nothing linked to it *yet* — which is what made it dangerous. The first person to add a table of contents would have pointed at `#macos` and sent readers to the wrong section.
-
-You can also run this automatically on every change — the `/docs-lsp:check-links` skill in the course marketplace does exactly this, and Module 4 showed you how to install it.
-
-> **Want to know how it works?** The engineering track ([`../07-capstone/lesson.md`](../07-capstone/lesson.md), "Code Intelligence: LSP Servers") explains the protocol and walks the source. It is genuinely interesting and completely optional. Using the tool is the skill that pays; building it is a different job.
-
----
-
-## Part 8: Optional — Make Your Résumé Queryable (10 min)
+## Part 7: Optional — Make Your Résumé Queryable (10 min)
 
 Your website is something people **look at**. An MCP server is something their **AI can ask questions of**.
 
@@ -487,23 +444,21 @@ Five checks. All of them are editorial, not technical.
 2. You edited `resume.json` for ten minutes after the AI generated it. What did you change, and could the AI have known to change it?
 3. `resume.json` → website is single-sourcing. What in your day job has the same shape and isn't single-sourced yet?
 4. The agent got a written brief with scope, constraints, and a deliverable. How is that different from how you usually prompt?
-5. The link checker found problems no review caught. What else about your docs is true, checkable, and currently unchecked?
 
 ---
 
-## Homework — before the showcase
+## Homework — before Day 8
 
 1. **Publish** your portfolio and confirm the URL loads on your phone.
 2. **Rewrite every `highlights` line** in `resume.json` to start with a verb and carry a number where one exists. Push the change and watch the site update.
-3. **Write a `CLAUDE.md`** for the repo — run `/init`, then cut it in half.
-4. **Run the link checker** on a real docs folder you own and fix at least one thing it finds.
-5. **Prepare a 5-minute demo:** show the site, then change one line of `resume.json` live and reload.
+3. **Finish your `CLAUDE.md`** for the repo (started in class) — run `/init`, then cut it in half.
+4. **Prepare your Day 8 capstone presentation** (see `project-guidelines.md`). Day 8 opens with a 15-minute refresh, then the forum is yours.
 
 ---
 
 ## ✅ Writers' Track Checklist
 
-Before the showcase, confirm you can:
+Before Day 8, confirm you can:
 
 - [ ] Explain skill vs. agent vs. MCP server vs. plugin — in plain language, no jargon
 - [ ] Say why a shared schema (JSON Resume) beats inventing your own field names
@@ -514,8 +469,6 @@ Before the showcase, confirm you can:
 - [ ] Publish to GitHub Pages and produce a working public URL
 - [ ] Update the live site by changing one file
 - [ ] Write a `CLAUDE.md` and explain why every line in it costs you tokens forever
-- [ ] Explain the heading-and-link graph, and why duplicate headings are dangerous
-- [ ] Run a link checker on a real docs set and act on the result
 - [ ] State where the human judgment was in all of this — and why it wasn't optional
 
 ---
@@ -524,6 +477,6 @@ Before the showcase, confirm you can:
 
 | If you want… | Go to |
 |---|---|
-| The protocol internals, and to build a language server | [Module 7, engineering track](../07-capstone/lesson.md) |
-| To build MCP servers yourself | [Module 6](../06-building-mcp-tools/lesson.md) |
-| To ship all of this to your team as one install | [Module 4](../04-skill-patterns/lesson.md) and [Module 8](../08-plugin-components/lesson.md) |
+| To hand-build the site and add an `about-me` MCP server | [Module 7, engineering track](../07-capstone/lesson.md) |
+| To build MCP servers yourself | [Module 6](../06-building-mcp-tools-advanced/lesson.md) |
+| To ship all of this to your team as one install | [Module 4](../04-skill-patterns-intermediate/lesson.md) (plugins and marketplaces) |

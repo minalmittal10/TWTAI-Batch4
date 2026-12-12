@@ -40,7 +40,7 @@ code block that the server must *not* flag.
 conversation, and prints what comes back. No editor required:
 
 ```bash
-cd modules/07-capstone/docs-lsp
+cd Bonus_Material/examples/docs-lsp
 node probe.js
 ```
 

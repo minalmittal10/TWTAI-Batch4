@@ -53,21 +53,36 @@
 
 | Scope | Claude Code path | Cursor path | Commit to Git? |
 |-------|-----------------|-------------|---------------|
-| **Project** (team-shared) | `.claude/commands/<name>.md` | `.cursor/skills/<name>/SKILL.md` | ✅ Yes |
-| **Project** (Agent Skill folder) | `.claude/skills/<name>/SKILL.md` | — | ✅ Yes |
-| **Personal** (you only, one project) | `.claude/commands/user/<name>.md` | — | ❌ No |
-| **Global** (all projects) | `~/.claude/skills/<name>/SKILL.md` | `~/.cursor/skills/<name>/SKILL.md` | N/A |
+| **Project** (team-shared) | `.claude/skills/<name>/SKILL.md` | `.cursor/skills/<name>/SKILL.md` | ✅ Yes |
+| **Project** (older single-file command) | `.claude/commands/<name>.md` | — | ✅ Yes |
+| **Personal** (you only, all your projects) | `~/.claude/skills/<name>/SKILL.md` | `~/.cursor/skills/<name>/SKILL.md` | ❌ No (home folder) |
 
-**Priority (Claude Code):** project skills override global skills when names conflict.
+**Priority (Claude Code):** when names conflict, enterprise beats personal, and personal beats project. Plugin skills never conflict: they run as `/plugin-name:skill-name`.
 
-### Format A vs Format B
+**Not private:** a subfolder like `.claude/commands/user/` only adds a name prefix (`/user:name`); the file is still committed.
 
-| | Format A (quick command) | Format B (Agent Skill) |
+### The skill folder
+
+```
+.claude/skills/check-api-doc/     ← folder name = /check-api-doc
+└── SKILL.md                      ← frontmatter, then instructions
+```
+
+```markdown
+---
+description: [What it does]. Use when [when Claude should reach for it].
+---
+[RTCCO instructions, using $ARGUMENTS for the input]
+```
+
+| | Skill folder (use this) | Older single-file command |
 |--|--------------------------|------------------------|
-| **Path** | `.claude/commands/<name>.md` | `.claude/skills/<name>/SKILL.md` |
-| **Frontmatter** | Optional | `name` + `description` required for global |
-| **How it runs** | You type `/<name>` | `/<name>` or auto-invoked when relevant |
-| **Best for** | Quick one-file prompts | Shared skills, auto-discovery, bundled helpers |
+| **Path** | `.claude/skills/<name>/SKILL.md` | `.claude/commands/<name>.md` |
+| **Frontmatter** | `description` (recommended); `name` optional | Optional |
+| **How it runs** | `/<name>`, or Claude uses it when your request matches | Same |
+| **Extra files** | Can hold helper files next to `SKILL.md` | Single file only |
+
+New skill not showing in the `/` list? Check the file is named exactly `SKILL.md`, then run `/reload-skills`.
 
 ---
 
@@ -138,20 +153,24 @@ No preamble. Begin with the first line of content.
 // 1. Create server
 const server = new McpServer({ name: "doc-quality-checker", version: "1.0.0" });
 
-// 2. Register tool (deterministic)
-server.tool(
-  "tool_name",          // name AI uses to call it
-  "What it does",       // helps AI decide WHEN to call it
-  { filePath: { type: "string", description: "..." } },
+// 2. Register tool (deterministic). Inputs are described with zod: import { z } from "zod";
+server.registerTool(
+  "tool_name",                                  // name AI uses to call it
+  {
+    description: "What it does",                // helps AI decide WHEN to call it
+    inputSchema: z.object({ filePath: z.string().describe("...") }),
+  },
   async ({ filePath }) => {
     return { content: [{ type: "text", text: "result" }] };
   }
 );
 
 // 3. Register resource (readable data)
-server.resource("style-guide", "file://style-guide", async (uri) => ({
-  contents: [{ uri: uri.href, mimeType: "text/markdown", text: content }],
-}));
+server.registerResource(
+  "style-guide", "docs://style-guide",
+  { description: "Team style guide", mimeType: "text/markdown" },
+  async (uri) => ({ contents: [{ uri: uri.href, text: content }] })
+);
 
 // 4. Start
 await server.connect(new StdioServerTransport());

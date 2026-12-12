@@ -2,7 +2,7 @@
 
 ## What Are Skills?
 
-Skills (formerly called "custom slash commands") are **reusable prompt templates** that extend Claude Code's capabilities. When you type `/skill-name` in Claude Code's chat, the skill's markdown content gets injected into the conversation as a system prompt, giving Claude specialized instructions for a specific task.
+Skills are **reusable prompt templates** that extend Claude Code's capabilities. (Claude Code used to call them "custom slash commands"; commands are now part of skills.) When you type `/skill-name` in Claude Code's chat, or when Claude decides a skill fits your request, the skill's markdown content is added to the conversation, giving Claude specialized instructions for a specific task.
 
 Think of skills as **saved expert personas** — instead of typing a long prompt every time, you define it once and invoke it with a short command.
 
@@ -13,7 +13,7 @@ Think of skills as **saved expert personas** — instead of typing a long prompt
 3. When invoked via `/skill-name`, Claude Code reads the markdown and treats it as instructions
 4. Claude then executes the task using its available tools (file read/write, search, bash, etc.)
 
-Skills do **not** run code themselves — they guide Claude's behavior. The power comes from combining natural language instructions with Claude's tool access.
+Most of a skill's power comes from combining natural language instructions with Claude's tool access. A skill folder can also bundle helper scripts (for example `scripts/count-words.sh` next to `SKILL.md`) that Claude runs when the instructions say to, using `${CLAUDE_SKILL_DIR}` to find them.
 
 ---
 
@@ -33,13 +33,15 @@ Skills do **not** run code themselves — they guide Claude's behavior. The powe
 
 ---
 
-## Three Levels of Skills
+## Where Skills Live
 
-### 1. Global Skills (`~/.claude/skills/<skill-name>/SKILL.md`)
+A skill lives in one of two places. The place decides who can use it.
 
-- Available in **every project** on your machine
+### 1. Personal Skills (`~/.claude/skills/<skill-name>/SKILL.md`)
+
+- Available in **every project** on your machine, for you only
+- Live in your home folder (`~`), outside any project, so they never go into Git
 - Great for personal workflows you use everywhere
-- Installed per-user
 
 ```
 ~/.claude/skills/
@@ -51,40 +53,33 @@ Skills do **not** run code themselves — they guide Claude's behavior. The powe
     └── SKILL.md
 ```
 
-### 2. Project Skills (`.claude/commands/*.md`)
+### 2. Project Skills (`.claude/skills/<skill-name>/SKILL.md`)
 
 - Available only within a **specific project**
 - Committed to git — shared with your team
-- Lives in the project's `.claude/commands/` directory
+- The older single-file form, `.claude/commands/<name>.md`, still works; you'll see it in older examples
 
 ```
 your-project/
 └── .claude/
+    ├── skills/
+    │   └── review-pr/
+    │       └── SKILL.md
     └── commands/
-        ├── review-pr.md
         ├── run-tests.md
         └── deploy.md
 ```
 
-### 3. Personal Project Skills (`.claude/commands/user/*.md`)
-
-- Available only within a specific project, but **only for you**
-- Not committed to git (add `.claude/commands/user/` to `.gitignore`)
-- For personal workflows within a team project
-
-```
-your-project/
-└── .claude/
-    └── commands/
-        └── user/
-            └── my-debug-flow.md
-```
+> **A common mistake:** a subfolder such as `.claude/commands/user/` does **not** make a skill private. Subfolders only add a prefix to the name (`.claude/commands/user/my-debug-flow.md` runs as `/user:my-debug-flow`), and the file is committed like any other. For a skill only you use, put it in `~/.claude/skills/`.
 
 ### Priority Order
 
-When skill names conflict, the resolution order is:
-1. **Project skills** (`.claude/commands/`) — highest priority
-2. **Global skills** (`~/.claude/skills/`) — fallback
+When two skills have the same name, Claude Code uses this order:
+1. **Enterprise skills** (set up by an organization admin) — highest priority
+2. **Personal skills** (`~/.claude/skills/`)
+3. **Project skills** (`.claude/skills/` and `.claude/commands/`)
+
+Skills that come from a plugin never clash, because their names carry the plugin prefix (`/plugin-name:skill-name`).
 
 ---
 
@@ -94,16 +89,20 @@ When skill names conflict, the resolution order is:
 
 Let's create a skill that generates a summary of any file.
 
-**Step 1:** Create the commands directory in your project:
+**Step 1:** Create the skill folder in your project:
 
 ```bash
-mkdir -p .claude/commands
+mkdir -p .claude/skills/summarize
 ```
 
-**Step 2:** Create `.claude/commands/summarize.md`:
+**Step 2:** Create `.claude/skills/summarize/SKILL.md`:
 
 ```markdown
-Analyze the currently selected file or the file the user specifies.
+---
+description: Summarize a source file's purpose, exports, dependencies and complexity. Use when someone asks what a file does.
+---
+
+Analyze the currently selected file or the file the user specifies: $ARGUMENTS
 
 Provide:
 1. **Purpose** — What does this file do? (1-2 sentences)
@@ -120,15 +119,21 @@ Keep the summary under 200 words.
 /summarize src/extension.ts
 ```
 
-That's it! No frontmatter required for project skills — the filename becomes the command name.
+That's it! The folder name (`summarize`) becomes the command name, and the `description` lets Claude use the skill when you just ask "what does this file do?".
+
+> **Older format:** the same instructions saved as `.claude/commands/summarize.md` (no folder, no frontmatter) also work. You'll see that format in older examples, including `sample-project/.claude/commands/`.
 
 ---
 
 ### Exercise 2 — A Skill with Frontmatter and Arguments
 
-Create `.claude/commands/create-test.md`:
+Create `.claude/skills/create-test/SKILL.md`:
 
 ```markdown
+---
+description: Generate unit tests for a file or function using the project's existing test framework.
+---
+
 You are a test engineer. Generate unit tests for the file or function the user specifies.
 
 User arguments: $ARGUMENTS
@@ -151,7 +156,7 @@ Here, `$ARGUMENTS` becomes `src/utils/parser.ts`.
 
 ---
 
-### Exercise 3 — A Global Skill (Available Everywhere)
+### Exercise 3 — A Personal Skill (Available in Every Project)
 
 Create a reusable code review skill:
 
@@ -195,13 +200,13 @@ If the code looks good, say so briefly. Don't invent problems.
 /code-review
 ```
 
-> **Note:** Global skills require the `SKILL.md` filename and frontmatter with `name` and `description` fields. Project skills use the filename as the name and don't require frontmatter.
+> **Note:** A skill folder needs a file named `SKILL.md`. Its frontmatter is optional: `name` defaults to the folder name, but always write a `description` so Claude knows when to use the skill. Single-file commands in `.claude/commands/` use the filename as the name and don't need frontmatter.
 
 ---
 
 ### Exercise 4 — A Skill That Chains Other Skills
 
-Skills can reference other skills or multi-step workflows. Create `.claude/commands/full-review.md`:
+Skills can reference other skills or multi-step workflows. Create `.claude/skills/full-review/SKILL.md` (add a `description` line in frontmatter, as in Exercise 1):
 
 ```markdown
 Perform a complete review of this project's MCP server:
@@ -232,12 +237,12 @@ Stop after each major step and report progress.
 
 1. Open **Cursor Chat** (Cmd+L) or **Composer** (Cmd+I)
 2. If using Claude Code within Cursor's terminal, type `/` to list skills
-3. Skills in `.claude/commands/` are automatically detected
+3. Skills in `.claude/skills/` (and older commands in `.claude/commands/`) are automatically detected
 
 ### Both IDEs
 
 - Skills are picked up automatically — no restart needed after creating a new `.md` file
-- The skill list updates when you add/remove files from the commands directory
+- The skill list updates when you add or remove skill folders (run `/reload-skills` if one doesn't appear)
 - You can invoke skills mid-conversation to switch Claude's behavior
 
 ---
@@ -254,8 +259,8 @@ Stop after each major step and report progress.
 
 ### Don't
 
-- **Don't write code in skills** — Skills are prompts, not scripts. Use MCP tools for code execution.
-- **Don't make skills too long** — If your skill exceeds ~500 words, consider breaking it into multiple skills
+- **Don't ask Claude to measure by eye** — For anything that must be exact (word counts, link checks), bundle a small script in the skill folder or use an MCP tool.
+- **Don't make skills too long** — Keep `SKILL.md` under about 500 lines; move reference material and long examples into separate files in the skill folder
 - **Don't duplicate tool functionality** — If an MCP tool already does it deterministically, don't recreate it as a skill
 
 ---
@@ -264,15 +269,14 @@ Stop after each major step and report progress.
 
 | I want to... | Create a skill at... |
 |---|---|
-| Use it in every project | `~/.claude/skills/<name>/SKILL.md` (with frontmatter) |
-| Share it with my team | `.claude/commands/<name>.md` (commit to git) |
-| Keep it personal in one project | `.claude/commands/user/<name>.md` (gitignore it) |
+| Use it myself in every project | `~/.claude/skills/<name>/SKILL.md` (personal) |
+| Share it with my team | `.claude/skills/<name>/SKILL.md` or `.claude/commands/<name>.md` (commit to git) |
 
 | Skill feature | Syntax |
 |---|---|
 | Capture user input | `$ARGUMENTS` |
-| Set the command name | Filename (project) or `name:` frontmatter (global) |
-| Set the description | First line of file (project) or `description:` frontmatter (global) |
+| Set the command name | Filename (`.claude/commands/`) or folder name / `name:` frontmatter (`SKILL.md`) |
+| Set the description | `description:` frontmatter (otherwise Claude uses the first non-empty line) |
 
 ---
 

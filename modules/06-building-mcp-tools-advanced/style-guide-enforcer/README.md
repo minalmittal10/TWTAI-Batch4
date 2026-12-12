@@ -19,11 +19,16 @@ An MCP server that checks technical documentation against a custom style guide, 
 
 ## Installation
 
+Requires Node.js 20 or later.
+
 ```bash
 npm install
 npm run build
-claude mcp add style-guide-enforcer -- node /absolute/path/to/dist/index.js
+claude mcp add style-guide-enforcer -- node /absolute/path/to/style-guide-enforcer/dist/index.js
+claude mcp list   # should show: style-guide-enforcer ... ✔ Connected
 ```
+
+Relative file paths in tool calls are resolved from the folder you started Claude Code in (`CLAUDE_PROJECT_DIR`). If a tool reports `ENOENT`, give the full path.
 
 ## Usage
 

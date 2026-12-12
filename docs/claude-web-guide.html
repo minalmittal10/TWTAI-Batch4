@@ -44,7 +44,7 @@
     <p class="lead-text">The lessons assume Claude Code, the command-line tool. But the writing, reviewing, and skill-building that make up days 1 through 5 can be done entirely in the Claude.ai web interface, through three features: Projects, custom Skills, and Connectors. This page maps the command-line world onto the browser and is honest about where the browser stops.</p>
     <div class="callout tip">
       <div class="callout-title">The short version</div>
-      <p>Days 1–3 are fully web-friendly. Day 5 is partly web-friendly through Connectors. Days 4, 6, and 8—plugins, local MCP servers, and plugin authoring—need Claude Code or Claude Desktop. Day 7 publishes from the browser.</p>
+      <p>Days 1–3 are fully web-friendly. Day 5 is partly web-friendly through Connectors. Days 4 and 6—plugins and local MCP servers—need Claude Code or Claude Desktop. Day 7 works fully in the browser: the portfolio is built as an Artifact and publishes from the browser. Day 8 is presentations.</p>
     </div>
   </section>
 
@@ -84,8 +84,6 @@
           <tr><td>Generate a static site (day 7)</td><td>Generate it as an Artifact in a chat</td><td><b style="color:var(--green)">Fully</b></td></tr>
           <tr><td>Deploy with <code>git</code> / <code>gh</code> (day 7)</td><td>Create the repo and turn on GitHub Pages in the browser</td><td><b style="color:var(--green)">Fully</b></td></tr>
           <tr><td><code>/plugin marketplace add</code> and install a plugin (day 4)</td><td>No browser equivalent; share a Skill file or use org-provisioned Skills</td><td><b style="color:var(--red)">CLI only</b></td></tr>
-          <tr><td>Author / validate a plugin, <code>claude plugin init</code> (day 8)</td><td>No browser equivalent</td><td><b style="color:var(--red)">CLI only</b></td></tr>
-          <tr><td>Build a language server, <code>.lsp.json</code> (day 7 bonus)</td><td>No browser equivalent</td><td><b style="color:var(--red)">CLI only</b></td></tr>
           <tr><td>Write a <code>CLAUDE.md</code> for a project</td><td>Put the same conventions in a Project's custom instructions</td><td><b style="color:var(--green)">Fully</b></td></tr>
         </tbody>
       </table>
@@ -119,7 +117,7 @@
     <h2>What genuinely needs the command line</h2>
     <div class="callout clionly">
       <div class="callout-title">Claude Code or Claude Desktop only</div>
-      <p>Three things in this course have no browser equivalent today: installing and publishing <b>plugins and marketplaces</b> (day 4 and day 8), <b>building and running a local MCP server</b> of your own (day 6), and writing an <b>LSP language server</b> (day 7 bonus). For a whole team, the nearest web-native substitute for a plugin is an <b>organization-provisioned Skill</b> that a Team or Enterprise admin publishes once for everyone.</p>
+      <p>Two things in this course have no browser equivalent today: installing and publishing <b>plugins and marketplaces</b> (day 4), and <b>building and running a local MCP server</b> of your own (day 6). For a whole team, the nearest web-native substitute for a plugin is an <b>organization-provisioned Skill</b> that a Team or Enterprise admin publishes once for everyone.</p>
     </div>
   </section>
 

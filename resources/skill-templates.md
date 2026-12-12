@@ -8,16 +8,22 @@ A collection of ready-to-use skill templates for every pattern. Copy, paste, and
 ## How to Use These Templates
 
 1. **Choose** the pattern that matches your task
-2. **Create** a file in `.claude/commands/<skill-name>.md`
-3. **Replace** every `[PLACEHOLDER]` with your actual content
-4. **Test** on `sample-project/test-docs/bad-api-doc.md`
-5. **Iterate** until the output is consistently useful
+2. **Create** a folder `.claude/skills/<skill-name>/` with a file named `SKILL.md` inside it
+3. **Start** the file with a frontmatter block that says what the skill does and when to use it:
+   ```markdown
+   ---
+   description: [What it does]. Use when [when Claude should reach for it].
+   ---
+   ```
+4. **Paste** the template below the frontmatter, and replace every `[PLACEHOLDER]` with your actual content
+5. **Test** on `sample-project/test-docs/bad-api-doc.md`
+6. **Iterate** until the output is consistently useful
 
 ---
 
 ## Template 1: API Doc Completeness Reviewer
 
-**Pattern:** Reviewer | **File:** `.claude/commands/check-api-doc.md`
+**Pattern:** Reviewer | **File:** `.claude/skills/check-api-doc/SKILL.md`
 
 ```markdown
 You are a senior technical editor specializing in API documentation for developer audiences.
@@ -57,7 +63,7 @@ After the table:
 
 ## Template 2: Style Guide Compliance Reviewer
 
-**Pattern:** Reviewer | **File:** `.claude/commands/style-check.md`
+**Pattern:** Reviewer | **File:** `.claude/skills/style-check/SKILL.md`
 
 ```markdown
 You are a senior technical editor enforcing the [YOUR TEAM'S] style guide.
@@ -90,7 +96,7 @@ Output:
 
 ## Template 3: Release Notes Generator
 
-**Pattern:** Generator | **File:** `.claude/commands/release-notes.md`
+**Pattern:** Generator | **File:** `.claude/skills/release-notes/SKILL.md`
 
 ```markdown
 You are a technical writer generating release notes for a developer audience.
@@ -129,7 +135,7 @@ Output ONLY the release notes. No preamble. No commentary.
 
 ## Template 4: Documentation Coverage Analyzer
 
-**Pattern:** Analyzer | **File:** `.claude/commands/doc-coverage.md`
+**Pattern:** Analyzer | **File:** `.claude/skills/doc-coverage/SKILL.md`
 
 ```markdown
 You are a documentation architect performing a coverage gap analysis.
@@ -171,7 +177,7 @@ Impact: High (public API / frequently used) | Medium | Low (utility)
 
 ## Template 5: Plain Language Transformer
 
-**Pattern:** Transformer | **File:** `.claude/commands/simplify.md`
+**Pattern:** Transformer | **File:** `.claude/skills/simplify/SKILL.md`
 
 ```markdown
 You are a plain language specialist transforming technical content for non-expert readers.
@@ -210,7 +216,7 @@ Begin with the first line of transformed content.
 
 ## Template 6: Multi-Step Documentation Audit
 
-**Pattern:** Multi-step | **File:** `.claude/commands/doc-review.md`
+**Pattern:** Multi-step | **File:** `.claude/skills/doc-review/SKILL.md`
 
 ```markdown
 You are a documentation quality lead conducting a comprehensive audit.

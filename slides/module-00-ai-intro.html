@@ -375,7 +375,59 @@
       .slide-body h1 { font-size: 1.4rem; }
       .header-title { display: none; }
     }
+  
+    /* ── Dark theme ── */
+    :root { color-scheme: light; }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-light: rgba(96, 165, 250, 0.14);
+      --accent-2: #34d399;
+      --line: #334155;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.55);
+      --level-bg: rgba(148, 163, 184, 0.16);
+      --level-text: #e2e8f0;
+      --level-border: #64748b;
+      --code-bg: #0b1220;
+      --code-text: #e2e8f0;
+    }
+    [data-theme="dark"] body { background: linear-gradient(135deg, #0b1020 0%, #0f172a 50%, #0b1a1a 100%); }
+    [data-theme="dark"] .slide::before { background: radial-gradient(circle, rgba(96,165,250,0.12) 0%, transparent 70%); }
+    [data-theme="dark"] .slide-body tr:nth-child(even) td { background: rgba(148, 163, 184, 0.07); }
+    [data-theme="dark"] .slide-body code { background: #0b1220; color: #f9a8d4; border-color: #334155; }
+    [data-theme="dark"] .slide-body pre.code-block code { background: transparent; border: none; color: inherit; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover { background: #93c5fd; border-color: #93c5fd; color: #0f172a; }
+    [data-theme="dark"] kbd { background: #0b1220; border-color: #475569; }
+    [data-theme="dark"] .notes-overlay { background: rgba(0, 0, 0, 0.7); }
+
+    .theme-toggle {
+      margin-left: 0.6rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .header-right { display: flex; align-items: center; }
   </style>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('twt-theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
 </head>
 <body>
   <header class="header">
@@ -383,7 +435,10 @@
       <span class="brand">TWT</span>
       <span class="header-title">Module 0 Slides: Introduction to AI — The Landscape</span>
     </div>
+    <div class="header-right">
     <div class="level-badge">Introductory</div>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle theme (T)">🌙 Dark</button>
+    </div>
   </header>
 
   <main class="stage" id="stage">
@@ -791,6 +846,22 @@
       if (e.key === 'Home') { e.preventDefault(); show(0); }
       if (e.key === 'End') { e.preventDefault(); show(total - 1); }
     });
+
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('twt-theme', next); } catch (e) {}
+      syncThemeButton();
+    }
+    function syncThemeButton() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.getElementById('theme-toggle').textContent = dark ? '☀️ Light' : '🌙 Dark';
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 't' && !e.metaKey && !e.ctrlKey && !e.altKey) toggleTheme();
+    });
+    syncThemeButton();
 
     show(0);
   </script>

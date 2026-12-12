@@ -92,17 +92,18 @@ Before USB, every device had a different proprietary connector — printers, cam
 
 ## Agent Skills: The Docs Professional's Superpower (20 min)
 
-An **Agent Skill** (also called a custom slash command in Claude Code) is a reusable prompt template stored as a markdown file. When you run `/skill-name`, the skill's instructions are injected into the conversation — giving the AI a specialized persona and checklist for that task.
+An **Agent Skill** is a reusable set of instructions stored as a markdown file (`SKILL.md`). When you run `/skill-name`, or when Claude decides the skill fits your request, the skill's instructions are added to the conversation — giving the AI a specialized persona and checklist for that task. (Claude Code used to call these *custom slash commands*. Commands are now part of skills, and old command files still work.)
 
-Skills do **not** run code themselves. They guide the AI's behavior.
+Skills are mostly instructions, but they are not limited to text. A skill folder can also carry a small helper script, such as a word counter, that Claude runs when the skill tells it to.
 
 ### Where Skills Live (Preview)
 
 | Scope | Claude Code | Cursor | Share with team? |
 |-------|-------------|--------|-----------------|
-| **Project** | `.claude/commands/<name>.md` or `.claude/skills/<name>/SKILL.md` | `.cursor/skills/<name>/SKILL.md` | ✅ Yes |
-| **Personal** (one project) | `.claude/commands/user/<name>.md` | — | ❌ No |
-| **Global** (all projects) | `~/.claude/skills/<name>/SKILL.md` | `~/.cursor/skills/<name>/SKILL.md` | N/A |
+| **Project** (this project, everyone who clones it) | `.claude/skills/<name>/SKILL.md` | `.cursor/skills/<name>/SKILL.md` | ✅ Yes, commit it to Git |
+| **Personal** (you only, all your projects) | `~/.claude/skills/<name>/SKILL.md` | `~/.cursor/skills/<name>/SKILL.md` | ❌ No, it lives in your home folder |
+
+`~` means your home folder, so personal skills are outside every project and never go into Git.
 
 Module 3 goes deep on building these. For now: a skill is a markdown file with clear instructions — and you already write those for a living.
 
@@ -196,7 +197,7 @@ Open the **Skill/Tool Identifier Worksheet** (below). For each item, decide: Is 
 
 Discuss your answers as a group.
 
-> **Answers:** Tasks involving AI judgment (1, 2, 3, 5, 7, 8) → Skills. Tasks with deterministic computation (4, 6) → Tools. Many tasks benefit from both.
+> **Answers:** Tasks involving AI judgment (1, 2, 3, 5, 7, 8) → Skills. Tasks with deterministic computation (4, 6) → Tools. Many tasks benefit from both, and a skill can even carry a small script for the counting part.
 
 ---
 
@@ -228,6 +229,6 @@ Before moving to Module 3, confirm you can:
 - [ ] Explain MCP using the USB analogy in your own words
 - [ ] Distinguish between a Tool, a Resource, and a Prompt in MCP
 - [ ] Explain what an Agent Skill is without using jargon
-- [ ] Name the three skill scopes (project, personal, global)
+- [ ] Name the two places a skill can live (project and personal) and who can use each
 - [ ] Name two tasks in your workflow that could become skills
 - [ ] Explain the difference between a skill and a tool (deterministic vs. AI-generated)

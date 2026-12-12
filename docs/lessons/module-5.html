@@ -95,12 +95,27 @@ Community registries list hundreds of pre-built servers:
 ### Core Commands
 
 ```bash
-claude mcp add <name> -- <command> [args]         # Add a server (stdio transport)
-claude mcp add <name> --transport http --url <url>  # Add a remote server (HTTP transport — recommended for remote/cloud servers)
-claude mcp list                                   # List all configured servers
-claude mcp get <name>                             # Show details for one server
-claude mcp remove <name>                          # Remove a server
+claude mcp add <name> -- <command> [args]            # Add a local server (stdio transport)
+claude mcp add --transport http <name> <url>         # Add a remote server (HTTP transport)
+claude mcp add --scope user --transport http <name> <url>  # Same, but available in every folder
+claude mcp list                                      # List all configured servers and their status
+claude mcp get <name>                                # Show details for one server, including its scope
+claude mcp remove <name>                             # Remove a server
 ```
+
+> **Order matters:** put options such as `--transport` and `--scope` *before* the server name. The URL comes last, with no `--url` flag.
+
+### Scopes: where a server is saved
+
+Every `claude mcp add` saves the server at one of three **scopes**. The scope decides which folders can see it.
+
+| Scope | Flag | Where it works | Saved in |
+|---|---|---|---|
+| **Local** (default) | none, or `--scope local` | Only the folder you were in when you ran the command | `~/.claude.json`, under that folder's path |
+| **Project** | `--scope project` | Anyone who opens this project (shared through Git) | `.mcp.json` in the project folder |
+| **User** | `--scope user` | Every folder on your computer | `~/.claude.json` |
+
+If you leave the flag out, you get **local** scope. That is the most common reason a server "disappears": you add it in one folder, then start Claude in another folder and it isn't there. For servers you want everywhere, such as Atlassian, use `--scope user`.
 
 > **Note:** SSE (Server-Sent Events) transport is now deprecated in favor of HTTP. Use `--transport http` for any remote server that supports it; only fall back to `--transport sse` if a server hasn't migrated yet.
 
@@ -108,17 +123,31 @@ claude mcp remove <name>                          # Remove a server
 
 **Goal:** Let Claude read your Git repositories directly.
 
-**Step 1:** Install the server package
+**Step 1:** Install `uv`, the tool that runs the server
+
+The official Git MCP server is a Python program, published as `mcp-server-git`. There is no npm package for it. You run it with `uvx`, which comes with `uv`:
 
 ```bash
-npm install -g @modelcontextprotocol/server-git
+# macOS or Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-**Step 2:** Register it with Claude Code
+Close and reopen your terminal, then check it with `uvx --version`.
+
+**Step 2:** Register it with Claude Code, at user scope
 
 ```bash
-claude mcp add git -- npx -y @modelcontextprotocol/server-git /path/to/your/repo
+claude mcp add --scope user git -- uvx mcp-server-git --repository /path/to/your/repo
 ```
+
+Use the full path to the repository you want Claude to read. `--repository` limits the server to that one repository.
+
+> **Read the approval prompts.** This server can also stage, commit and reset (`git_add`, `git_commit`, `git_reset`), not only read. Claude Code asks before it uses a tool; say no to anything you didn't ask for.
+
+> **Good to know:** Claude Code can already run `git` commands in your project without this server. The Git MCP server is here because it is the simplest example of a local (stdio) server. It is also useful in tools that can't run commands, such as Claude Desktop.
 
 **Step 3:** Verify it's registered
 
@@ -142,34 +171,43 @@ Use the git MCP server to list all files changed in the last 7 days.
 
 **Goal:** Let Claude access Jira and Confluence via the official Atlassian remote MCP server.
 
-**Step 1:** Register the Atlassian remote server using HTTP transport (the recommended transport — SSE is deprecated)
+**Step 1:** Register the Atlassian remote server at user scope, so it works in every project folder
 
 ```bash
-claude mcp add atlassian \
-  --transport http \
-  --url https://mcp.atlassian.com/v1/mcp
+claude mcp add --scope user --transport http atlassian https://mcp.atlassian.com/v2/mcp
 ```
 
-> Check the [Anthropic Directory](https://claude.ai/directory) or Atlassian's own docs for the current URL before class — remote MCP endpoints occasionally move.
+> **v1 or v2?** Use **v2** (`/v2/mcp`), Atlassian's current endpoint with more tools and products. The older `/v1/mcp` still works for now, but from March 1, 2027 Atlassian switches v1 users to the v2 tools automatically, and the `/v1/sse` address is deprecated. v2 has its own sign-in, so if you connected to v1 before, you must sign in again. Exception: if your site uses an API token instead of a browser sign-in, stay on v1 for now, because Atlassian documents token sign-in only for v1. Check [Atlassian's upgrade guide](https://support.atlassian.com/atlassian-ai-gateway/docs/how-to-upgrade-from-atlassian-mcp-v1-to-atlassian-mcp-v2/) before class, as remote endpoints occasionally change.
 
-**Step 2:** Authenticate — Claude Code will prompt you to open a browser URL to authorize access to your Atlassian instance.
-
-**Step 3:** Verify it's registered
+**Step 2:** Verify it's registered
 
 ```bash
 claude mcp list
 ```
 
+You should see `atlassian` in the list. It may show as needing authentication until you finish Step 3. To check which scope it was saved at, run `claude mcp get atlassian`.
+
+**Step 3:** Sign in. Start Claude Code (`claude`), type `/mcp`, choose `atlassian`, and follow the browser sign-in to authorize access to your Atlassian site. Run `/mcp` again afterwards and check that `atlassian` shows as connected.
+
 **Step 4:** Test it — in Claude Code, ask:
 
 ```
-Use the Atlassian MCP server to find all open issues in the DOCS project
+Use the Atlassian MCP server to find all open issues in the DOCS project 
 labelled "api-docs" and summarize their status.
 ```
 
 **Expected output:** Claude lists issues with status, assignee, and description pulled directly from Jira.
 
 **Why this matters:** Your skills can now query what needs to be documented without anyone manually copy-pasting Jira tickets.
+
+**Troubleshooting**
+
+| Problem | Likely cause and fix |
+|---|---|
+| "No MCP server loaded", or `atlassian` is missing from `/mcp` | The server was added at the default **local** scope in a different folder. Run `claude mcp list` in the folder you're working in. If `atlassian` isn't listed, add it again with `--scope user` (Step 1). If you no longer want the old local copy, go back to the original folder and run `claude mcp remove atlassian`. |
+| `atlassian` is listed but shows it needs authentication | You haven't signed in yet. In Claude Code, run `/mcp`, choose `atlassian`, and complete the browser sign-in. |
+| You moved from v1 to v2 and Claude still uses the old server | Remove the old entry (`claude mcp remove atlassian`, run in the folder where you added it if it was local), add the v2 URL with `--scope user`, then sign in again with `/mcp`. v1 sign-ins don't carry over to v2. |
+| `error: unknown option '--url'` | You used an old command format. Use `claude mcp add --scope user --transport http atlassian https://mcp.atlassian.com/v2/mcp`. |
 
 ---
 
@@ -199,7 +237,7 @@ labelled "api-docs" and summarize their status.
 **Step 3:** Restart Claude Code, then test it:
 
 ```
-Use the Microsoft Learn MCP server to find the official guidance
+Use the Microsoft Learn MCP server to find the official guidance 
 on writing API reference documentation.
 ```
 
@@ -208,7 +246,7 @@ on writing API reference documentation.
 **Step 4:** Try a documentation-relevant query:
 
 ```
-Use microsoft_docs_search to find Microsoft's style guidance
+Use microsoft_docs_search to find Microsoft's style guidance 
 on using active voice and second person in technical content.
 ```
 
@@ -240,7 +278,7 @@ Output a table: Claim | Official Guidance | Match? | Source URL
 After completing all three exercises, you should be able to:
 
 - [ ] Run `claude mcp list` and see the Git server registered
-- [ ] Run `claude mcp list` and see the Atlassian server registered
+- [ ] Run `claude mcp list` in two different folders and see the Atlassian server registered in both
 - [ ] Claude can query your Git repository without copy-pasting file contents
 - [ ] Claude can query Jira issues and Confluence pages
 - [ ] Microsoft Learn plugin installed; Claude can search official Microsoft docs

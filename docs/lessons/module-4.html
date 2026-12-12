@@ -204,7 +204,7 @@ A **hook** is the odd one out: it isn't "instructions Claude follows" at all, it
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Reminder: run /check-style on this file before committing.'"
+            "command": "echo '{\"systemMessage\": \"Reminder: run /check-style on this file before committing.\"}'"
           }
         ]
       }
@@ -213,7 +213,7 @@ A **hook** is the odd one out: it isn't "instructions Claude follows" at all, it
 }
 ```
 
-This fires after *every* edit or file write — no exceptions, no chance Claude "forgets" to remind you.
+This fires after *every* edit or file write — no exceptions, no chance Claude "forgets" to remind you. The reminder is a small JSON reply because Claude Code shows a `systemMessage` to you; plain text printed by a hook after an edit is not shown.
 
 ### How the four connect
 

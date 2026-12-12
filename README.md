@@ -5,7 +5,7 @@
 
 Presented by **Tech Writer's Tribe** | 8 modules | 16 hours | Novice → Expert
 
-> **New: a browser-based workshop site.** A full set of styled workshop pages — program overview, facilitator lesson plan, a page per workshop day, a Claude.ai web-interface guide, and a participant playbook — lives in [`workshop-site/`](workshop-site/index.html). Open `workshop-site/index.html` in a browser to start.
+> **New: a browser-based workshop site.** A full set of styled workshop pages — program overview, facilitator lesson plan, a page per workshop day, a Claude.ai web-interface guide, and a participant playbook — lives in [`docs/`](docs/index.html). Open `docs/index.html` in a browser to start.
 
 ---
 
@@ -35,7 +35,7 @@ The curriculum is deliberately structured across five skill tiers — **Novice �
 
 ```
 NOVICE          BEGINNER        INTERMEDIATE    ADVANCED        EXPERT
-Module 1-2      Module 3        Module 4-5      Module 6        Module 7-8
+Module 1-2      Module 3        Module 4-5      Module 6        Module 7
 
 Understand AI   Write prompts   Build skills    Build MCP       Lead & mentor
 and MCP         and first       and patterns    servers and     others; ship
@@ -46,7 +46,7 @@ concepts        skill                           workflows       production tools
 
 ## Course Structure
 
-Eight modules, one per workshop day, two hours each. Days 7 and 8 each have a parallel **writers' track** (no-code) alongside the engineering track.
+Seven modules over seven workshop days, two hours each, plus Day 8. Module 7 fills Day 7 and has a parallel **writers' track** (no-code) alongside the engineering track. Day 8 is a 15-minute refresh followed by capstone presentations (see [project-guidelines.md](project-guidelines.md)).
 
 | Module | Level | Topic | Folder | Duration |
 |--------|-------|-------|--------|----------|
@@ -56,12 +56,12 @@ Eight modules, one per workshop day, two hours each. Days 7 and 8 each have a pa
 | 4 | 🟡 Intermediate | **Sharing your skills** — marketplaces, plugins, install and publish | `04-skill-patterns-intermediate` | 2 hrs |
 | 5 | 🟡 Intermediate | **Advanced skills** — MCP servers, multi-step workflows, peer review | `05-advanced-skills-intermediate` | 2 hrs |
 | 6 | 🟠 Advanced | **Building MCP tools** — explore and extend a real MCP server | `06-building-mcp-tools-advanced` | 2 hrs |
-| 7 | 🟠 Advanced | **Capstone** — build and publish a portfolio site (+ writers' track) | `07-capstone`, `07-capstone-writers` | 2 hrs |
-| 8 | 🔴 Expert | **Plugin anatomy** — every component, ship your standard (+ writers' track) | `08-plugin-components`, `08-plugin-components-writers` | 2 hrs |
+| 7 | 🟠 Advanced | **Capstone** — build and publish a portfolio site (+ writers' track) | `07-capstone`, `07-capstone-writers` | Day 7 |
+| — | — | **Refresh and capstone presentations** | [`project-guidelines.md`](project-guidelines.md) | Day 8 |
 
 **Total:** 16 hours live + ~2 hrs pre-work + ~1–2 hrs/week practice
 
-> **Using Claude.ai instead of Claude Code?** The lessons are written for the Claude Code CLI, but days 1–5 can be done entirely in the Claude.ai web interface, and day 7 publishes from the browser. See the [Claude.ai web-interface guide](workshop-site/claude-web-guide.html) for a step-by-step mapping of every command-line task to its browser equivalent.
+> **Using Claude.ai instead of Claude Code?** The lessons are written for the Claude Code CLI, but days 1–5 can be done entirely in the Claude.ai web interface, and day 7's portfolio publishes from the browser. See the [Claude.ai web-interface guide](docs/claude-web-guide.html) for a step-by-step mapping of every command-line task to its browser equivalent.
 
 ---
 
@@ -81,7 +81,7 @@ Over 8 modules, you will assemble a **professional portfolio**:
 A **Documentation Quality Checker** you own and can deploy:
 - Checks documentation files for required sections
 - Extracts API endpoints from docs
-- Scores readability using Flesch-Kincaid
+- Grades readability by average sentence length
 - Exposes your style guide as an AI-readable resource
 
 ### A Personal AI Integration Plan
@@ -103,12 +103,13 @@ What you need depends on your track.
 **Engineering track (Claude Code)** — adds, for days 4, 6, and 8:
 
 - **VS Code** or **Cursor** installed
-- **Node.js 18+** (`node --version` to verify)
+- **Node.js 22+** (`node --version` to verify)
 - **Git** (`git --version` to verify)
-- **Claude Code CLI** (`npm install -g @anthropic-ai/claude-code`)
-- An **Anthropic API key** (provided during training, or bring your own)
+- **Claude Code CLI**, installed with Anthropic's native installer (see [`SETUP_GUIDE.md`](SETUP_GUIDE.md), Step 6)
+- A **Claude Pro, Max, Team or Enterprise** account to sign in to Claude Code
+- **uv** for the Git MCP exercise in Module 5
 
-> You do **not** need an Anthropic API key to use the Claude.ai web interface — you simply sign in. An API key is only needed for Claude Code or for building against the API directly.
+> You do **not** need an Anthropic API key for this course. Both the Claude.ai web interface and Claude Code use your normal Claude sign-in. An API key is only needed for building against the API directly.
 
 A setup guide ([`SETUP_GUIDE.md`](SETUP_GUIDE.md)) is distributed 2 weeks before Module 1.
 
@@ -118,8 +119,8 @@ A setup guide ([`SETUP_GUIDE.md`](SETUP_GUIDE.md)) is distributed 2 weeks before
 
 ```bash
 # Clone this repo
-git clone <repo-url> TWTAI-Batch3
-cd TWTAI-Batch3
+git clone https://github.com/AmanProjects/TWTAI-Batch4.git
+cd TWTAI-Batch4
 
 # Install sample project dependencies (engineering track)
 cd sample-project
@@ -127,17 +128,17 @@ npm install
 npm run build
 ```
 
-Writers' track: no clone or build needed for days 1–5. Open [`workshop-site/index.html`](workshop-site/index.html) in a browser and follow along in the Claude.ai web interface.
+Writers' track: no clone or build needed for days 1–5. Open [`docs/index.html`](docs/index.html) in a browser and follow along in the Claude.ai web interface.
 
 ---
 
 ## Repository Structure
 
 ```
-TWTAI-Batch3/
+TWTAI-Batch4/
   README.md                      # This file
   SETUP_GUIDE.md                 # Prerequisites and installation
-  workshop-site/                 # Browser-based workshop site (start here)
+  docs/                 # Browser-based workshop site (start here)
     index.html                   # Program overview
     lesson-plan.html             # Facilitator lesson plan
     day-1.html … day-8.html      # One page per workshop day
@@ -150,12 +151,10 @@ TWTAI-Batch3/
     03-prompt-engineering-beginner/   # 🔵 Beginner (+ WORKSHOP.md)
     04-skill-patterns-intermediate/   # 🟡 Intermediate
     05-advanced-skills-intermediate/  # 🟡 Intermediate
-    06-building-mcp-tools-advanced/   # 🟠 Advanced (+ sample servers)
+    06-building-mcp-tools-advanced/   # 🟠 Advanced (+ style-guide-enforcer server)
     07-capstone/                      # 🟠 Advanced — engineering track
     07-capstone-writers/              # 🟠 Advanced — writers' track
-    08-plugin-components/             # 🔴 Expert — engineering track
-    08-plugin-components-writers/     # 🔴 Expert — writers' track
-  slides/                        # Presentation decks (modules 00–08)
+  slides/                        # Presentation decks (modules 00–07)
   resources/
     cheat-sheet.md               # Quick reference for all skills
     skill-templates.md           # Copy-paste skill templates
@@ -163,7 +162,7 @@ TWTAI-Batch3/
     generate_mermaid.md          # MCP architecture diagram
   skills/                        # Standalone skill files (m1–m4, watch-twtai)
   sample-docs/                   # Example docs for exercises
-  sample-project/                # The MCP server you'll build
+  sample-project/                # Test docs (Days 1, 3), example commands, and the Module 6 MCP server starter
 ```
 
 > **Note:** earlier drafts of this README referenced an `A1`/`A2` pre-cursor, a `TRAINING_OUTLINE.md`, a `TWT-ProgramPlan.md`, and modules named "expert-workflows" and "capstone-expert". Those do not exist in this repo — the structure above is accurate.

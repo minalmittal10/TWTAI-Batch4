@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Day 8—Plugin anatomy, end to end</title>
+<title>Day 8—Refresh and capstone presentations</title>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -27,13 +27,12 @@
 <section class="subhero">
   <div class="subhero-inner">
     <div class="crumb"><a href="index.html">Overview</a> &nbsp;/&nbsp; Day 8</div>
-    <h1>Day 8—Plugin anatomy: every component, end to end</h1>
+    <h1>Day 8—Quick refresh and capstone presentations</h1>
     <div class="metatags">
-      <span class="badge expert">Expert</span>
-      <span class="pill">Module 8</span>
-      <span class="pill">2 hours</span>
-      <span class="pill">Two tracks</span>
-      <span class="pill">Claude Code</span>
+      <span class="badge expert">Capstone</span>
+      <span class="pill">15-minute refresh</span>
+      <span class="pill">Presentations</span>
+      <span class="pill">3 slides + 2-minute video</span>
     </div>
   </div>
 </section>
@@ -41,103 +40,82 @@
 <main>
 
   <div class="callout web">
-    <div class="callout-title">Full lesson</div>
-    <p>This page is the workshop summary and agenda. For the complete lesson text, open the <a href="lessons/module-8.html">engineering track lesson</a> or the <a href="lessons/module-8-writers.html">writers' track lesson</a>.</p>
+    <div class="callout-title">Presenting today?</div>
+    <p>The deck format, video rules, and what reviewers look for are in the <a href="https://github.com/AmanProjects/TWTAI-Batch4/blob/main/project-guidelines.md">capstone project guidelines</a>. Have your deck open and your video tested before the session starts.</p>
   </div>
 
   <section>
     <p class="section-label">Overview</p>
-    <h2>Ship your team's standard as a plugin</h2>
-    <p class="lead-text">The final day is the deepest. You will see every plugin component type, read a real <code>plugin.json</code> manifest, understand loading, scopes, and the command-line interface, and build a working multi-component plugin. The writers' track focuses on packaging a house style standard; the engineering track covers the full thirteen-component anatomy and the Agent Plugins portability spec.</p>
-    <div class="callout clionly">
-      <div class="callout-title">Plugins are a Claude Code feature</div>
-      <p>Building, validating, and installing plugins happens in Claude Code. There is no browser equivalent for authoring a plugin. The writers' track keeps the code to a minimum, but a local environment is required for this day.</p>
-    </div>
-  </section>
-
-  <section>
-    <p class="section-label">Choose your track</p>
-    <h2>Writers' track and engineering track</h2>
-    <div class="grid-2">
-      <div class="card">
-        <span class="badge track-writers">Writers' track · primary</span>
-        <h3 style="margin-top:14px">Ship your standard</h3>
-        <p>Read the <code>house-style</code> plugin, then build your own three-piece plugin—a skill, a hook, and a small helper—add a value teammates are <em>asked</em> for on install instead of hand-editing files, and publish it so a colleague can run it cold.</p>
-      </div>
-      <div class="card">
-        <span class="badge track-eng">Engineering track · optional depth</span>
-        <h3 style="margin-top:14px">Full anatomy</h3>
-        <p>Walk all thirteen component types, the complete manifest schema including <code>userConfig</code> and dependencies, the three path variables, caching and versioning, and port your plugin to the Agent Plugins v1.0.0 cross-client spec.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <p class="section-label">Learning objectives</p>
-    <h2>By the end of this day you can</h2>
-    <ul class="objectives">
-      <li>Explain what a plugin is and what belongs inside one, in plain language.</li>
-      <li>Pick the right piece for a job: skill, command, agent, hook, or tool.</li>
-      <li>Say why every extra piece costs your team tokens in every conversation.</li>
-      <li>Build, validate, and test a three-piece plugin.</li>
-      <li>Publish it and get a teammate running it.</li>
-      <li>Set up a value teammates are asked for on install, instead of hand-editing files.</li>
-    </ul>
+    <h2>Look back for 15 minutes, then the floor is yours</h2>
+    <p class="lead-text">The last day has no new material. We open with a quick refresh of everything the course covered, one idea per day, so the techniques are fresh as you present. Then the forum opens and each participant presents their capstone: the problem they chose, a recorded demo of the working proof-of-concept, and which workshop techniques they used to build it.</p>
   </section>
 
   <section>
     <p class="section-label">Agenda</p>
-    <h2>Two-hour flow</h2>
+    <h2>Session flow</h2>
     <ul class="agenda">
-      <li><div class="time">0:00–0:20</div><div class="what">What is actually in the box</div><div class="detail">The four pieces to tell apart, and the token budget nobody mentions.</div></li>
-      <li><div class="time">0:20–0:45</div><div class="what">Read a real plugin</div><div class="detail">The four files that matter in <code>house-style</code>, and the manifest.</div></li>
-      <li><div class="time">0:45–1:30</div><div class="what">Build your own</div><div class="detail">A three-piece plugin, step by step, with a <code>userConfig</code> value.</div></li>
-      <li><div class="time">1:30–1:50</div><div class="what">Ship it</div><div class="detail">Three ways to distribute, the rules that bite, and testing cold on a partner's machine.</div></li>
-      <li><div class="time">1:50–2:00</div><div class="what">Why this is becoming a standard</div><div class="detail">Cross-client portability and what it means for your work.</div></li>
+      <li><div class="time">0:00–0:15</div><div class="what">Refresh: seven days in fifteen minutes</div><div class="detail">One idea from each day, in the table below. Two minutes a day, with a question or two from the room.</div></li>
+      <li><div class="time">0:15 onward</div><div class="what">Capstone presentations</div><div class="detail">Each participant presents in their assigned slot: three slides, including a demo video of 2 minutes or less, then a short round of questions.</div></li>
+      <li><div class="time">Last 5 min</div><div class="what">Close</div><div class="detail">What to keep doing after the program, using the <a href="playbook.html">participant playbook</a>.</div></li>
     </ul>
   </section>
 
   <section>
-    <p class="section-label">A warning worth repeating</p>
-    <h2>Every component costs tokens, always</h2>
-    <div class="callout warn">
-      <div class="callout-title">The budget nobody tells you about</div>
-      <p>Each piece a plugin adds is loaded into context in every conversation, whether or not it is used. A lean plugin that does one thing well beats a kitchen-sink plugin that slows every session. Add a component only when it earns its place.</p>
+    <p class="section-label">The refresh</p>
+    <h2>One idea to remember from each day</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Day</th><th>Topic</th><th>The idea to keep</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><a href="day-1.html">AI literacy</a></td><td>AI is good at drafting and pattern work. Your judgment decides what is true and what ships.</td></tr>
+          <tr><td>2</td><td><a href="day-2.html">Introduction to MCP</a></td><td>A skill changes how Claude works. A tool (MCP) changes what Claude can reach. Ask which one a task needs.</td></tr>
+          <tr><td>3</td><td><a href="day-3.html">Prompt engineering</a></td><td>A good prompt has a role, a task, context, constraints, and an output shape (RTCCO). Save it as a skill once it works.</td></tr>
+          <tr><td>4</td><td><a href="day-4.html">Sharing your skills</a></td><td>A skill on your laptop helps one person. A marketplace lets the whole team install it.</td></tr>
+          <tr><td>5</td><td><a href="day-5.html">Advanced skills</a></td><td>Connect skills to real data, review them with peers, and maintain them like any other doc.</td></tr>
+          <tr><td>6</td><td><a href="day-6.html">Building MCP tools</a></td><td>A tool is a small program Claude can call. You can read one, extend one, and share one.</td></tr>
+          <tr><td>7</td><td><a href="day-7.html">Capstone portfolio</a></td><td>Keep facts in one source, let an agent build the output, and review it like an editor.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <section>
-    <p class="section-label">Doing it on the web</p>
-    <h2>Claude.ai web alternatives</h2>
-    <div class="compare">
-      <div class="col cli">
-        <h4>Claude Code (as written)</h4>
-        <p class="small">Load a plugin with <code>claude --plugin-dir</code>, inspect with <code>claude plugin details</code>, scaffold with <code>claude plugin init ... --with skills hooks</code>, then validate and install.</p>
+    <p class="section-label">Presentations</p>
+    <h2>What each presenter brings</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>The three slides</h3>
+        <p><b>Slide 1:</b> the problem and the project, with its input, its output, and what "good" looks like. <b>Slide 2:</b> a recorded demo of 2 minutes or less, showing real input becoming real output. <b>Slide 3:</b> the workshop techniques you used and where, plus a link to your GitHub repository.</p>
       </div>
-      <div class="col web">
-        <h4>Claude.ai web interface</h4>
-        <p class="small">There is no plugin authoring in the browser. The closest web equivalent to "ship your standard to the team" is an <b>organization-provisioned Skill</b>: a Team or Enterprise admin publishes a Skill once and everyone gets it, with a value requested at setup. You lose hooks and commands, but you keep the core—a shared standard, centrally distributed.</p>
+      <div class="card">
+        <h3>The rules that matter on the day</h3>
+        <p>Stay within your assigned slot, video included. Play the recording, not a live demo. Make sure reviewers can open your repository without asking for access. Commit the deck to the repository with your code.</p>
       </div>
+    </div>
+    <div class="callout tip">
+      <div class="callout-title">For the audience</div>
+      <p>For each presentation, note one technique you would borrow and one question about how it was built. The questions round is where most of the learning happens.</p>
     </div>
   </section>
 
   <section>
-    <p class="section-label">Homework and next steps</p>
-    <h2>After the program</h2>
-    <ul>
-      <li>Publish your plugin or your org Skill and get your whole team onto it.</li>
-      <li>Write your personal AI integration plan—see the <a href="playbook.html">playbook</a>.</li>
-      <li>Keep one skill under active maintenance and review it monthly.</li>
-    </ul>
-  </section>
-
-  <section>
-    <p class="section-label">Checklist</p>
-    <h2>Expert checklist</h2>
+    <p class="section-label">Before the session</p>
+    <h2>Presenter checklist</h2>
     <ul class="objectives">
-      <li>I built and published a working multi-piece plugin or org Skill.</li>
-      <li>A teammate ran it cold on their own machine.</li>
-      <li>I can justify every component it contains.</li>
+      <li>My deck has exactly three slides and is committed to my repository.</li>
+      <li>My demo video is 2 minutes or less, captioned or narrated, and plays from the deck.</li>
+      <li>My repository link works for reviewers without an access request.</li>
+      <li>Nothing confidential appears in the deck, the video, or the repository.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-label">After the program</p>
+    <h2>Keep it going</h2>
+    <ul>
+      <li>Get your whole team onto the marketplace plugin you published on Day 4.</li>
+      <li>Write your personal AI integration plan. See the <a href="playbook.html">playbook</a>.</li>
+      <li>Keep one skill under active maintenance and review it monthly.</li>
     </ul>
   </section>
 

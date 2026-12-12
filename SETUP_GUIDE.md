@@ -11,7 +11,7 @@ This program runs two ways. Pick one before you install anything.
 
 | | Writers' track (Claude.ai web) | Engineering track (Claude Code) |
 |---|---|---|
-| **Covers** | Days 1–5 fully; day 7 publishes from the browser | All 8 days, including plugins, local MCP servers, and LSP |
+| **Covers** | Days 1–5 fully; day 7's portfolio publishes from the browser | All 8 days, including plugins and local MCP servers |
 | **You need** | A Claude account and a browser | Everything in this guide (steps 1–9) |
 | **Setup time** | ~5 minutes | ~60 minutes |
 | **Accounts** | Claude account (plus GitHub for day 7) | Claude, GitHub, and Atlassian accounts |
@@ -23,7 +23,7 @@ This program runs two ways. Pick one before you install anything.
 3. Create a **Project** (you will use it from day 1).
 4. For day 7, have a free [GitHub](https://github.com) account ready.
 
-That is all the writers' track needs for days 1–5. The rest of this guide is the engineering track. See the [Claude.ai web-interface guide](workshop-site/claude-web-guide.html) for how each command-line step maps to the browser.
+That is all the writers' track needs for days 1–5. The rest of this guide is the engineering track. See the [Claude.ai web-interface guide](docs/claude-web-guide.html) for how each command-line step maps to the browser.
 
 > **The two tracks can share a room.** Writers' track participants pair with an engineering-track partner for the plugin and server exercises in days 4, 6, and 8.
 
@@ -36,12 +36,13 @@ Before beginning the workshop, install and confirm the following tools and accou
 | # | Requirement | Why it's required |
 |---|-------------|------------------|
 | 1 | Cursor IDE | Your editor for writing, reading project files, and working with MCP-related projects |
-| 2 | Node.js 18+ (LTS recommended) | Required to build and run the sample project and MCP server exercises |
+| 2 | Node.js 22 or later (LTS) | Required to build and run the sample project and MCP server exercises |
 | 3 | Git | Required to clone the training repository and manage your work |
 | 4 | GitHub account | Needed to access the course repo and publish work when required |
 | 5 | Atlassian account | Required for the Atlassian MCP exercise in Module 5 (Jira/Confluence access) |
-| 6 | Claude Code CLI | The CLI used throughout the workshop for skills, plugins, and agent workflows |
-| 7 | Course training repo | The workshop materials, sample project, and starter exercise files |
+| 6 | Claude Code CLI | The CLI used throughout the workshop for skills, plugins, and agent workflows. Needs a paid Claude plan (Pro, Max, Team or Enterprise); the free plan doesn't include Claude Code |
+| 7 | `uv` | Runs the Git MCP server in Module 5 |
+| 8 | Course training repo | The workshop materials, sample project, and starter exercise files |
 
 > You need both Cursor and Claude Code CLI. They are separate tools. Cursor is for editing files; Claude Code is the command-line AI shell used in the course.
 
@@ -51,8 +52,8 @@ Before beginning the workshop, install and confirm the following tools and accou
 
 | Requirement | Minimum | Recommended |
 |---|---|---|
-| OS | macOS 12+, Windows 10+, Ubuntu 20.04+ | macOS 14+ or Ubuntu 22.04+ |
-| RAM | 8 GB | 16 GB |
+| OS | macOS 13+, Windows 10 (1809)+, Ubuntu 20.04+ | macOS 14+ or Ubuntu 22.04+ |
+| RAM | 8 GB (Claude Code itself needs 4 GB) | 16 GB |
 | Storage | 5 GB free | 10 GB free |
 | Internet | Stable broadband | Required throughout the course |
 
@@ -81,9 +82,11 @@ Before beginning the workshop, install and confirm the following tools and accou
 
 ## Step 2 — Install Node.js (LTS)
 
+Install the current **LTS** version (22 or later). Node.js 20 reached end of life in April 2026, so don't use it for new installs.
+
 ### macOS
 - Installer: download the **LTS** `.pkg` from [nodejs.org](https://nodejs.org) and run it
-- Or with Homebrew: `brew install node`
+- Or with Homebrew: `brew install node@22`
 
 ### Windows
 1. Download the **LTS Windows Installer (.msi)** from [nodejs.org](https://nodejs.org)
@@ -92,14 +95,14 @@ Before beginning the workshop, install and confirm the following tools and accou
 
 ### Linux (Ubuntu/Debian)
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs
 ```
 
 **Verify** (in a terminal — Cursor's built-in terminal works fine, open with `` Ctrl+` ``):
 ```bash
-node --version    # v20.x.x or higher (v18+ is acceptable)
-npm --version     # 9.x.x or higher
+node --version    # v22.x.x or higher
+npm --version     # 10.x.x or higher
 ```
 
 If `node` is not found, close and reopen the terminal.
@@ -164,28 +167,57 @@ This is needed for the Atlassian MCP server exercise in Module 5, where Claude c
 
 ## Step 6 — Install Claude Code CLI
 
-Open a terminal (Cursor's terminal is fine: `` Ctrl+` ``) and run:
+Use Anthropic's native installer. It doesn't need Node.js, and it keeps Claude Code updated automatically. Open a terminal (Cursor's terminal is fine: `` Ctrl+` ``) and run the line for your system:
 
+**macOS, Linux or WSL:**
 ```bash
-npm install -g @anthropic-ai/claude-code
+curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-**Windows permissions error?** Open Windows Terminal as Administrator and re-run.
-**macOS `EACCES` error?** See Troubleshooting below.
+**Windows PowerShell** (your prompt starts with `PS C:\`):
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
 
-**Verify:**
+**Windows Command Prompt** (prompt starts with `C:\` and no `PS`):
+```bat
+curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd
+```
+
+You don't need to run any of these as Administrator, and you don't need `sudo`. On Windows, also install Git (Step 3) so Claude Code can use Git Bash.
+
+**Verify:** open a **new** terminal window, then run:
 ```bash
 claude --version
+claude doctor
 ```
 
-If `claude` is not found, close and reopen your terminal.
+`claude --version` prints a version number. `claude doctor` checks the install and lists any problems with a suggested fix. If `claude` is not found, see Troubleshooting below.
 
-### Sign in / Authenticate
+> **Prefer not to use the terminal?** The [Claude desktop app](https://claude.ai/download) includes Claude Code with a graphical interface. You can use it for most of the course; the hands-on steps still show terminal commands.
+
+### Sign in
 ```bash
 claude
 ```
 
-On first launch, follow the prompts to sign in to your Claude/Anthropic account. If your environment requires a direct API key, follow the prompt shown by the CLI.
+On first launch, Claude Code opens your browser to sign in. Use your Claude account on a **Pro, Max, Team or Enterprise** plan. You do **not** need an API key. (An Anthropic Console account with API credits also works, if your organization uses one.)
+
+## Step 6b — Install `uv` (for Module 5)
+
+The Git MCP server in Module 5 is a Python program that runs through `uvx`, which comes with `uv`. You don't need to install Python yourself.
+
+**macOS or Linux:**
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+**Windows PowerShell:**
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+**Verify:** open a new terminal and run `uvx --version`.
 
 ---
 
@@ -195,17 +227,17 @@ Clone the workshop repo from the official course repository:
 
 ```bash
 cd ~/Documents
-git clone https://github.com/AmanProjects/TWTAI-Batch3.git
-cd TWTAI-Batch3
+git clone https://github.com/AmanProjects/TWTAI-Batch4.git
+cd TWTAI-Batch4
 ```
 
-Open the folder in Cursor: **File → Open Folder…** and select `TWTAI-Batch3`.
+Open the folder in Cursor: **File → Open Folder…** and select `TWTAI-Batch4`. This top folder is where you start Claude Code for every module.
 
 ---
 
 ## Step 8 — Build the Sample Project
 
-The sample project is the MCP server you'll extend in the later workshop modules. Build it once now:
+The sample project holds the test documents used from Day 1 and the MCP server you'll extend in Module 6. Build it once now, from the top folder of the repo:
 
 ```bash
 cd sample-project
@@ -220,24 +252,25 @@ Expected output: `> tsc` with no errors.
 node dist/index.js
 ```
 
-Press `Ctrl+C` to stop. If it started without errors, you're done.
+It prints `doc-quality-checker running on stdio` and then waits. That's correct: it is waiting for Claude to connect. Press `Ctrl+C` to stop it, then go back to the top folder with `cd ..`.
 
 ---
 
 ## Step 9 — Full Environment Check
 
-Run all six. Every one must pass before the workshop begins.
+Run all seven. Every one must pass before the workshop begins.
 
 ```bash
-node --version                                          # v18+
-npm --version                                           # 9+
+node --version                                          # v22+
+npm --version                                           # 10+
 git --version                                           # 2.x
-claude --version                                        # any version
-cd ~/Documents/TWTAI-Batch3/sample-project && npm run build   # no errors
-claude                                                  # launches; Ctrl+C to exit
+uvx --version                                           # any version
+claude doctor                                           # no errors
+cd ~/Documents/TWTAI-Batch4/sample-project && npm run build   # no errors
+claude                                                  # opens and you're signed in; type /exit to leave
 ```
 
-All six green? You're ready.
+All seven green? You're ready.
 
 ---
 
@@ -246,14 +279,8 @@ All six green? You're ready.
 ### `node: command not found`
 Close the terminal completely and reopen. On Windows, restart your machine.
 
-### `npm install -g` fails with `EACCES` on macOS
-Either use `sudo npm install -g @anthropic-ai/claude-code`, or fix npm permissions permanently:
-```bash
-mkdir ~/.npm-global
-npm config set prefix '~/.npm-global'
-echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.zshrc
-source ~/.zshrc
-```
+### I installed Claude Code with `npm install -g` earlier
+That still works, but the native installer (Step 6) is the recommended method and updates itself. Never use `sudo npm install -g`, which causes permission problems. To switch, run `npm uninstall -g @anthropic-ai/claude-code`, then the Step 6 command for your system.
 
 ### TypeScript errors in the sample project
 ```bash
@@ -264,11 +291,12 @@ npm run build
 ```
 
 ### `claude: command not found` after install
-The npm global bin folder isn't on your PATH.
-```bash
-npm config get prefix
-# Add the printed-path/bin to your PATH and re-source your shell config
-```
+Open a **new** terminal window first. If it still isn't found, the install folder isn't on your PATH yet:
+- **macOS or Linux:** the native installer puts `claude` in `~/.local/bin`. Run `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc` (use `~/.bashrc` if your shell is bash).
+- **Windows:** close and reopen the terminal, or sign out and back in. If that doesn't help, follow [Anthropic's install troubleshooting](https://code.claude.com/docs/en/troubleshoot-install).
+
+### Claude Code says my account doesn't have access
+The free Claude plan doesn't include Claude Code. Sign in with a Pro, Max, Team or Enterprise account. Run `/logout` inside Claude Code, then start `claude` again to sign in with a different account.
 
 ### Cursor: I can't find the sidebar, or where to install plugins
 The toolbar and sidebar layout differ between macOS and Windows and between Cursor versions, so "the icon on the left" may be elsewhere for you. Use names, not icons:
@@ -298,10 +326,17 @@ winget install gh      # Windows
 gh auth login
 ```
 
+### "No MCP server loaded" or Atlassian missing from `/mcp`
+The server was most likely added at the default **local** scope, which only works in the folder where you ran `claude mcp add`.
+- Run `claude mcp list` in the folder you're working in. If `atlassian` isn't listed, add it at user scope: `claude mcp add --scope user --transport http atlassian https://mcp.atlassian.com/v2/mcp`
+- Run `claude mcp get atlassian` to see which scope it's saved at. "User config" means it works in every folder.
+- Start `claude`, run `/mcp`, choose `atlassian`, and sign in if it says it needs authentication
+
 ### Atlassian MCP authorization fails
 - Sign in to the correct Atlassian account used by your Jira/Confluence workspace
 - Confirm your Atlassian user has access to the target Jira project or Confluence space
-- Re-run `claude` and complete the browser authorization flow again
+- In Claude Code, run `/mcp`, choose `atlassian`, and complete the browser sign-in again
+- If you switched from the v1 to the v2 address, sign in again: v1 sign-ins don't carry over to v2
 - If your organization blocks external app access, switch to a personal Atlassian account or a sandbox/test workspace you can access
 
 ### Cursor's AI keeps suggesting things while I'm trying to focus
@@ -325,14 +360,19 @@ Module 5 connects Claude to a live Atlassian site through the Atlassian MCP serv
 **Step C — Create a Confluence space (~2 min).** In Confluence, **Spaces → Create space**, blank space, same name and key.
 
 **Step D — Connect the Atlassian MCP server.** Atlassian runs a hosted (remote) server you sign in to through your browser — no token goes in any file.
-- **Claude Code:** `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp`, run `claude`, start the `atlassian` server, and finish the browser sign-in (use a private window and the throwaway account). Verify with `/mcp`.
+- **Claude Code:** run this once in your terminal. `--scope user` makes the server available in every folder. Without it, Claude Code saves the server only for the folder you're in, and you'll get "No MCP server loaded" when you work anywhere else.
+  ```bash
+  claude mcp add --scope user --transport http atlassian https://mcp.atlassian.com/v2/mcp
+  claude mcp list
+  ```
+  `claude mcp list` should show `atlassian`. Then run `claude`, type `/mcp`, choose `atlassian`, and finish the browser sign-in (use a private window and the throwaway account). Run `/mcp` again to check that it shows as connected.
 - **Cursor / VS Code:** add an `atlassian` HTTP entry pointing at `https://mcp.atlassian.com/v2/mcp` under **Settings → MCP** (or `.cursor/mcp.json`), start the server, and sign in.
 - **Claude.ai web / Claude Desktop:** add Atlassian as a **Connector** in settings and authorize it in the browser. This is the no-command-line path.
 - Smoke test with a read-only prompt: *"Using the atlassian tools, list the Jira projects and Confluence spaces I can see."* You should see your project and space.
 
 **Safety (applies in Module 5 and after):** read every tool-approval prompt; give review-only agents **read tools only** (switch off create/edit/transition); treat the contents of tickets and pages as data, not instructions; and revoke the app authorization under your Atlassian account **Security** settings when the course ends.
 
-> The MCP URL above is current as of this writing. If it fails, an older address `https://mcp.atlassian.com/v1/mcp/authv2` also appears in Atlassian's docs — check Atlassian's "Atlassian Rovo MCP Server" getting-started page. Some Atlassian searches consume "Rovo credits", so test on your free site before the session.
+> **Why v2?** `https://mcp.atlassian.com/v2/mcp` is Atlassian's current endpoint, with more tools and products than v1. The older `/v1/mcp` still works for now, but from March 1, 2027 Atlassian switches v1 users to the v2 tools automatically, and `/v1/sse` is deprecated. v2 has its own sign-in, so if you connected to v1 before, remove that entry (`claude mcp remove atlassian`) and sign in again after adding v2. If your site uses an API token instead of a browser sign-in, stay on v1 for now, because Atlassian documents token sign-in only for v1. Details: [Atlassian's v1 to v2 upgrade guide](https://support.atlassian.com/atlassian-ai-gateway/docs/how-to-upgrade-from-atlassian-mcp-v1-to-atlassian-mcp-v2/). Some Atlassian searches consume "Rovo credits", so test on your free site before the session.
 
 ---
 
@@ -352,16 +392,17 @@ Module 5 connects Claude to a live Atlassian site through the Atlassian MCP serv
 TOOL          VERIFY WITH                                 EXPECTED
 ───────────────────────────────────────────────────────────────────
 Cursor        open the app                                window opens
-Node.js       node --version                              v18+ (v20+ preferred)
-npm           npm --version                               9+
+Node.js       node --version                              v22+
+npm           npm --version                               10+
 Git           git --version                               2.x
-Claude Code   claude --version                            any version
+Claude Code   claude doctor                               no errors
+uv            uvx --version                               any version
 GitHub        github.com account                           active account
 Atlassian     id.atlassian.com account                    active Jira/Confluence access
-Repo          cd ~/Documents/TWTAI-Batch3 && ls           lists folders
+Repo          cd ~/Documents/TWTAI-Batch4 && ls           lists folders
 Sample proj   cd sample-project && npm run build           no errors
 ```
 
 ---
 
-*Tech Writer's Tribe | AI-Powered Documentation Mastery | Setup Guide v1.4 (Cursor — writers' and engineering tracks)*
+*Tech Writer's Tribe | AI-Powered Documentation Mastery | Setup Guide v1.5 (Cursor — writers' and engineering tracks)*

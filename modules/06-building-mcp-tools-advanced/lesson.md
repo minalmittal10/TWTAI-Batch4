@@ -54,7 +54,7 @@ You don't need to become a developer. But understanding MCP servers means you ca
 
 ## Step 1: Explore the Starter Project (15 min)
 
-Open `sample-project/`. Let's understand the structure:
+Open the `sample-project/` folder at the top of the course repo (the same folder whose test docs you used on Days 1 and 3). Let's understand the structure:
 
 ```
 sample-project/
@@ -66,6 +66,7 @@ sample-project/
     good-api-doc.md     ← A well-written example
     bad-api-doc.md      ← A doc with deliberate issues
     style-guide.md      ← The style guide resource
+  .claude/commands/     ← Example skills from Module 3 (not used today)
 ```
 
 ### Reading `package.json` Like a Technical Writer
@@ -79,7 +80,8 @@ sample-project/
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1"
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "zod": "^4.2.0"
   }
 }
 ```
@@ -87,7 +89,21 @@ sample-project/
 In plain language:
 - `build` → Compiles TypeScript (`.ts`) into JavaScript (`.js`)
 - `start` → Runs the compiled server
-- `@modelcontextprotocol/sdk` → The official MCP library — it handles the protocol for us
+- `@modelcontextprotocol/sdk` → The official MCP library (version 1.x) — it handles the protocol for us
+- `zod` → A small library for describing the *inputs* a tool accepts. The MCP library turns that description into the input schema Claude sees.
+
+### Install the Dependencies (Do This Now)
+
+You need **Node.js 22 or later** (the current LTS). Check with `node --version`. Then, from the top folder of the course repo:
+
+```bash
+cd sample-project
+npm install
+```
+
+`npm install` downloads the libraries listed above into `node_modules/`. Skip it and `npm run build` fails with `tsc: command not found` or `Cannot find module '@modelcontextprotocol/sdk'`.
+
+> **Version note:** This lesson uses the stable 1.x SDK (`@modelcontextprotocol/sdk`). A 2.x SDK also exists, split into new packages such as `@modelcontextprotocol/server`. Its import paths are different, so don't mix code from 2.x tutorials into this project.
 
 ### Don't Panic About TypeScript
 
@@ -110,11 +126,12 @@ Open `src/index.ts`. Here is a guided walkthrough of each section:
 ```typescript
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 import * as fs from "fs";
 import * as path from "path";
 ```
 
-**In plain language:** We're loading the MCP library (so we don't have to write the protocol ourselves) and Node.js built-ins for reading files and working with file paths.
+**In plain language:** We're loading the MCP library (so we don't have to write the protocol ourselves), `zod` (for describing tool inputs), and Node.js built-ins for reading files and working with file paths.
 
 ### Section 2: Creating the Server
 
@@ -127,23 +144,33 @@ const server = new McpServer({
 
 **In plain language:** Create an MCP server with a name and version. This is what Claude will see when it connects.
 
+### Section 2b: Finding Files
+
+```typescript
+function resolveDocPath(filePath: string): string {
+  return path.resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd(), filePath);
+}
+```
+
+**In plain language:** When Claude Code starts your server, it passes the location of your project folder in `CLAUDE_PROJECT_DIR`. This helper turns a relative path such as `sample-project/test-docs/bad-api-doc.md` into a full path from that folder. Absolute paths are used as they are.
+
 ### Section 3: Registering a Tool
 
 ```typescript
-server.tool(
+server.registerTool(
   "check_doc_completeness",
-  "Check if a documentation file has all required sections",
   {
-    filePath: {
-      type: "string",
-      description: "Path to the documentation file to check",
-    },
+    title: "Check doc completeness",
+    description: "Check if a documentation file has all required sections",
+    inputSchema: z.object({
+      filePath: z.string().describe("Path to the documentation file to check"),
+    }),
   },
   async ({ filePath }) => {
-    const content = fs.readFileSync(filePath, "utf-8");
+    const content = fs.readFileSync(resolveDocPath(filePath), "utf-8");
     const requiredSections = [
       "Description", "Authentication", "Parameters", 
-      "Response", "Errors", "Example"
+      "Response", "Error", "Example"
     ];
     const missing = requiredSections.filter(
       section => !content.toLowerCase().includes(section.toLowerCase())
@@ -163,7 +190,13 @@ server.tool(
 );
 ```
 
-**In plain language:** Register a tool called `check_doc_completeness`. It takes a file path, reads the file, checks for required sections, and returns a structured result.
+**In plain language:** Register a tool called `check_doc_completeness`. It has three parts:
+
+1. **The name** — what Claude calls the tool.
+2. **The config** — a `title`, a `description` that helps Claude decide *when* to use the tool, and an `inputSchema` that says what the tool accepts. Read `z.string().describe("...")` as "a text value, and here is what it means."
+3. **The handler** — the code that runs. It reads the file, checks for required sections, and returns a structured result.
+
+> **Why not `server.tool(...)`?** Older tutorials use `server.tool(name, description, schema, handler)`. That method is deprecated in SDK 1.x and removed in 2.x. Also, the input schema must be written with `zod`. A plain object such as `{ filePath: { type: "string" } }` does **not** compile; TypeScript reports `No overload matches this call`.
 
 > **🟠 Advanced Insight:** The tool is *deterministic* — it always produces the same output for the same input. This is fundamentally different from a skill, which is AI-generated and can vary.
 
@@ -180,20 +213,20 @@ Add a `grade_readability` tool that:
 
 ### The Code to Add
 
-Copy this block into `src/index.ts` after the existing `check_doc_completeness` tool:
+Copy this block into `src/index.ts`, replacing the `// TODO (Module 6, Step 3)` comment below the existing `check_doc_completeness` tool:
 
 ```typescript
-server.tool(
+server.registerTool(
   "grade_readability",
-  "Grade the readability of a documentation file based on sentence length",
   {
-    filePath: {
-      type: "string",
-      description: "Path to the documentation file to grade",
-    },
+    title: "Grade readability",
+    description: "Grade the readability of a documentation file based on sentence length",
+    inputSchema: z.object({
+      filePath: z.string().describe("Path to the documentation file to grade"),
+    }),
   },
   async ({ filePath }) => {
-    const content = fs.readFileSync(filePath, "utf-8");
+    const content = fs.readFileSync(resolveDocPath(filePath), "utf-8");
     
     // Remove markdown syntax for cleaner sentence analysis
     const plainText = content
@@ -239,32 +272,59 @@ server.tool(
 ### Build and Test
 
 ```bash
-cd sample-project
+cd sample-project   # skip this line if you are already in sample-project
+npm install         # only needed once
 npm run build
 ```
 
-If it compiles without errors, you're ready to connect it to Claude.
+If it compiles without errors, a `dist/index.js` file appears and you're ready to connect it to Claude. Run `npm run build` again every time you change `src/index.ts`.
 
 ---
 
 ## Step 4: Connect to Claude Code (15 min)
 
-Add the server to Claude Code's configuration:
+Add the server to Claude Code's configuration. Run this in your **terminal** (not inside a Claude Code chat), from the top folder of the course repo, which is where you start Claude for this course:
 
 ```bash
-# In Claude Code, run:
 claude mcp add doc-quality-checker -- node /absolute/path/to/sample-project/dist/index.js
 ```
 
-Verify it's working:
+- Everything after `--` is the command that starts your server. Use the **full path** to `dist/index.js`. On macOS or Linux, run `pwd` inside `sample-project` to get it. On Windows, use a path such as `C:/Users/you/.../sample-project/dist/index.js`.
+- By default the server is added with **local scope**: it only loads when you start Claude in that same folder. Add `--scope user` before the name to make it available in every folder.
+
+Check that it connects:
+
+```bash
+claude mcp list
+```
+
+You should see `doc-quality-checker: ... - ✔ Connected`. Then start Claude Code (`claude`) in the same folder and run:
+
 ```
 /mcp
 ```
 
-You should see `doc-quality-checker` listed. Now test your new tool:
+You should see `doc-quality-checker` listed with its tools. Now test your tools:
+
 ```
 Use check_doc_completeness on sample-project/test-docs/bad-api-doc.md
+Use grade_readability on sample-project/test-docs/good-api-doc.md
 ```
+
+The path is relative to the folder you started Claude in. If in doubt, give the full path.
+
+> **Changed the code?** Run `npm run build`, then reconnect the server from `/mcp` (or restart Claude Code). The running server does not pick up changes on its own.
+
+### Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `No overload matches this call` during `npm run build` | You pasted an older `server.tool(...)` example with a plain `{ type: "string" }` schema. Use the `registerTool` + `z.object(...)` pattern from this lesson. |
+| `tsc: command not found` or `Cannot find module '@modelcontextprotocol/sdk'` | Run `npm install` in `sample-project` first. |
+| `✘ Failed to connect` in `claude mcp list` | The path after `node` is wrong or relative, or you haven't run `npm run build`. Run `claude mcp get doc-quality-checker` to see the error. |
+| Server not listed in `/mcp` | You started Claude in a different folder from the one where you ran `claude mcp add`. Start it in the same folder, or re-add with `--scope user`. |
+| Tool returns `ENOENT: no such file or directory` | The file path is wrong. Give the full path to the doc. |
+| New tool doesn't appear | Rebuild, then reconnect the server from `/mcp`. |
 
 ---
 
@@ -298,9 +358,10 @@ Then reload plugins for the current session:
 /mcp-server-dev:build-mcp-server
 ```
 
-Claude will ask what your server should do. Describe your tools in plain language — for example, "a tool that reads a Markdown file and flags passive voice" — and it will scaffold a complete working server. You choose between:
-- **Local stdio server** — runs as a process on your machine, connected via `claude mcp add`
-- **Remote HTTP server** — hosted in the cloud, accessible from any client
+Claude will ask what your server should do. Describe your tools in plain language — for example, "a tool that reads a Markdown file and flags passive voice" — and it will recommend a deployment model and scaffold the server. The options are:
+- **Remote HTTP server** — hosted in the cloud, accessible from any client (its default recommendation for anything that wraps a cloud API)
+- **MCPB bundle** — a local server packaged with its runtime, so users can install it without setting up Node.js
+- **Local stdio server** — runs as a process on your machine, connected via `claude mcp add` (what this module builds)
 
 ### When to Use MCPBuilder vs. Writing Code
 
@@ -355,16 +416,19 @@ A **Style Guide & Terminology Enforcer** MCP serves every kind of technical writ
 **What the `check_terminology` tool would look like:**
 
 ```typescript
-server.tool(
+server.registerTool(
   "check_terminology",
-  "Flag banned terms and suggest approved alternatives from the team glossary",
   {
-    filePath: { type: "string", description: "Path to the doc file to check" },
-    glossaryPath: { type: "string", description: "Path to approved-terms JSON file" }
+    title: "Check terminology",
+    description: "Flag banned terms and suggest approved alternatives from the team glossary",
+    inputSchema: z.object({
+      filePath: z.string().describe("Path to the doc file to check"),
+      glossaryPath: z.string().describe("Path to approved-terms JSON file"),
+    }),
   },
   async ({ filePath, glossaryPath }) => {
-    const content = fs.readFileSync(filePath, "utf-8");
-    const glossary = JSON.parse(fs.readFileSync(glossaryPath, "utf-8"));
+    const content = fs.readFileSync(resolveDocPath(filePath), "utf-8");
+    const glossary = JSON.parse(fs.readFileSync(resolveDocPath(glossaryPath), "utf-8"));
     // glossary format: [{ banned: "whitelist", approved: "allowlist" }, ...]
     const violations = glossary.filter(({ banned }: { banned: string }) =>
       new RegExp(`\\b${banned}\\b`, "gi").test(content)
@@ -387,7 +451,7 @@ server.tool(
 );
 ```
 
-> **Try it:** After finishing this module, fork the `sample-project/` and rebuild it as `style-guide-enforcer`. Replace the API-specific sections with your own team's glossary and doc structure rules.
+> **Try it:** A finished version is in [`style-guide-enforcer/`](./style-guide-enforcer/). Run `npm install` and `npm run build` there, connect it with `claude mcp add`, then replace `data/glossary.json` and `data/structure-rules.json` with your own team's rules.
 
 ---
 
@@ -397,79 +461,121 @@ Once your server works locally, you can publish it so anyone can discover and in
 
 **Official registry:** https://registry.modelcontextprotocol.io
 
+> The official registry is in **preview**: details can change before general availability. These steps follow the [official quickstart](https://modelcontextprotocol.io/registry/quickstart). The registry stores only *metadata* about your server; the code itself is published to npm.
+
 ### Prerequisites
 
-Before submitting, your project needs:
+Before submitting, you need:
 
-- [ ] A public GitHub repository
-- [ ] `package.json` with `name`, `description`, `version`, and a `bin` entry pointing to your compiled server
+- [ ] A public GitHub repository for the server
+- [ ] An [npm](https://www.npmjs.com) account and a GitHub account
 - [ ] A `README.md` that documents what the server does, how to install it, and what each tool does
 - [ ] A working `npm run build` that compiles without errors
 
 ### Step 1: Prepare `package.json`
 
-Your `package.json` needs a `bin` field so the registry knows how to run your server:
-
 ```json
 {
-  "name": "style-guide-enforcer",
+  "name": "@your-npm-username/style-guide-enforcer",
   "version": "1.0.0",
   "description": "MCP server that checks docs against a custom style guide and terminology glossary",
+  "mcpName": "io.github.your-github-username/style-guide-enforcer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-github-username/style-guide-enforcer.git"
+  },
   "bin": {
     "style-guide-enforcer": "./dist/index.js"
   },
+  "files": ["dist", "data"],
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1"
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "zod": "^4.2.0"
   }
 }
 ```
 
-Also ensure your compiled `dist/index.js` starts with a shebang:
+What each new field does:
+
+- `name` — a **scoped** name (`@your-npm-username/...`) avoids clashing with packages that already exist on npm.
+- `mcpName` — your server's name in the registry. The registry checks that it matches `server.json`. With GitHub sign-in it **must** start with `io.github.your-github-username/`.
+- `bin` — lets people run your server with `npx @your-npm-username/style-guide-enforcer`.
+- `files` — what goes into the npm package. Without it, npm skips `dist/` because this repository's `.gitignore` excludes it, and the published package has no server code.
+- `prepublishOnly` — builds the server automatically before every publish.
+
+Also make sure `src/index.ts` starts with a shebang line, before the imports, so `npx` knows to run the file with Node:
 
 ```typescript
 #!/usr/bin/env node
 ```
 
-Add this as the first line inside `src/index.ts` before the imports.
-
 ### Step 2: Publish to npm
 
-The MCP registry discovers servers through npm:
-
 ```bash
-npm login
+npm adduser                  # sign in to npm, once
 npm publish --access public
 ```
 
-Your package will be live at `https://www.npmjs.com/package/style-guide-enforcer`.
+Your package will be live at `https://www.npmjs.com/package/@your-npm-username/style-guide-enforcer`.
 
-### Step 3: Submit to the Registry
+### Step 3: Install `mcp-publisher`
 
-The registry uses a namespace format: `io.github.YOUR_USERNAME/server-name`.
-
-Install the registry CLI and authenticate:
+On macOS or Linux, with Homebrew:
 
 ```bash
-# From the registry repo: https://github.com/modelcontextprotocol/registry
-make publisher
-./bin/mcp-publisher --help
+brew install mcp-publisher
 ```
 
-Authenticate with your GitHub account (OAuth), then submit:
+Or download the pre-built binary (macOS/Linux):
 
 ```bash
-./bin/mcp-publisher publish io.github.YOUR_USERNAME/style-guide-enforcer
+curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher && sudo mv mcp-publisher /usr/local/bin/
 ```
 
-The registry validates your `package.json`, entry points, and README before listing.
+Windows users can download `mcp-publisher_windows_amd64.tar.gz` from the [registry releases page](https://github.com/modelcontextprotocol/registry/releases). Check the install with `mcp-publisher --help`.
+
+### Step 4: Create `server.json`
+
+In your project folder, run:
+
+```bash
+mcp-publisher init
+```
+
+This creates a `server.json` file. Check that:
+
+- `name` matches `mcpName` in `package.json`
+- `packages[0].identifier` is your npm package name and `version` matches the version you published
+- `transport.type` is `stdio`
+- You delete the sample `environmentVariables` block if your server doesn't need any
+
+### Step 5: Sign in and publish
+
+```bash
+mcp-publisher login github
+mcp-publisher publish
+```
+
+`login github` prints a code. Open `https://github.com/login/device`, enter the code, and authorize. Then `publish` uploads `server.json`. Confirm your listing:
+
+```bash
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.your-github-username/style-guide-enforcer"
+```
+
+| Error | Fix |
+|---|---|
+| `Registry validation failed for package` | `mcpName` is missing from the **published** `package.json`. Add it, bump the version, and publish to npm again. |
+| `You do not have permission to publish this server` | The name must start with `io.github.<your GitHub username>/`. |
+| `Invalid or expired Registry JWT token` | Run `mcp-publisher login github` again. |
 
 ### Alternative Registries (Easier to Start)
 
-If the official CLI feels complex, these directories accept submissions via a web form and are widely used by the community:
+If the official CLI feels complex, these community directories also list MCP servers. Each has its own submission process, so check the site for current steps:
 
 | Registry | URL | Best for |
 |---|---|---|
@@ -480,7 +586,7 @@ If the official CLI feels complex, these directories accept submissions via a we
 
 > **Portfolio tip:** Publishing to even one registry gives you a real URL you can link to in your portfolio or resume. The entry in your `README.md` is itself a documentation artifact — write it as you would any product doc.
 
-> **Shortcut:** In Claude Code, run `/mcp-submit-mcp-registry` to auto-generate a registry submission form pre-filled from your server's manifest and README.
+> **Shortcut:** Ask Claude Code to "prepare this server for the MCP registry". It can add `mcpName`, `files`, and the shebang, and fill in `server.json` for you. You still run `npm publish` and `mcp-publisher` yourself, because they use your accounts.
 
 ---
 
@@ -497,8 +603,30 @@ If the official CLI feels complex, these directories accept submissions via a we
 ## Homework (Before Module 7)
 
 1. **Add** the `extract_api_endpoints` tool to your MCP server (follow the same pattern)
-2. **Add** your style guide as a Resource (see Module 7 for the pattern)
-3. **Verify** all three tools work from Claude Code
+2. **Add** your style guide as a Resource, using the pattern below
+3. **Verify** all three tools and the resource work from Claude Code
+
+**Resource pattern.** Replace the `// TODO (Homework): Expose test-docs/style-guide.md as a resource` comment with:
+
+```typescript
+server.registerResource(
+  "style-guide",
+  "docs://style-guide",
+  {
+    title: "Team style guide",
+    description: "The documentation style guide every doc should follow",
+    mimeType: "text/markdown",
+  },
+  async (uri) => ({
+    contents: [{
+      uri: uri.href,
+      text: fs.readFileSync(path.join(__dirname, "../test-docs/style-guide.md"), "utf-8"),
+    }],
+  })
+);
+```
+
+**In plain language:** A resource is read-only data that Claude can pull into the conversation. `docs://style-guide` is its address. After you rebuild and reconnect, type `@` in Claude Code to see it in the list, or ask Claude to "read the style-guide resource from doc-quality-checker". The finished `style-guide-enforcer/` shows two more resource examples.
 
 ---
 
@@ -514,4 +642,4 @@ Before moving to Module 7, confirm you can:
 - [ ] Explain the difference between deterministic tool output and AI skill output
 - [ ] Use the MCPBuilder plugin (`/mcp-server-dev:build-mcp-server`) to scaffold a new server
 - [ ] Describe at least one MCP server idea that would help your own team's documentation workflow
-- [ ] Prepare a project for registry submission: `package.json` with `bin`, a shebang in `index.ts`, and a complete `README.md`
+- [ ] Prepare a project for registry submission: `package.json` with `mcpName`, `bin`, and `files`, a shebang in `index.ts`, a `server.json`, and a complete `README.md`

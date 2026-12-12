@@ -71,10 +71,10 @@
     <h2>Two-hour flow</h2>
     <ul class="agenda">
       <li><div class="time">0:00–0:20</div><div class="what">Explore the starter project</div><div class="detail">Read <code>package.json</code> and the server source without panicking about TypeScript.</div></li>
-      <li><div class="time">0:20–0:50</div><div class="what">Add a new tool—live exercise</div><div class="detail">Add a <code>grade_readability</code> tool, then build and test.</div></li>
-      <li><div class="time">0:50–1:15</div><div class="what">Connect to Claude</div><div class="detail">Register the server and verify the new tool appears.</div></li>
+      <li><div class="time">0:20–0:50</div><div class="what">Add a new tool—live exercise</div><div class="detail">Run <code>npm install</code>, add a <code>grade_readability</code> tool with <code>server.registerTool</code>, then build and test.</div></li>
+      <li><div class="time">0:50–1:15</div><div class="what">Connect to Claude</div><div class="detail">Register the server with <code>claude mcp add</code> and an absolute path, check <code>claude mcp list</code>, and verify the new tool appears in <code>/mcp</code>.</div></li>
       <li><div class="time">1:15–1:40</div><div class="what">Shortcut: scaffold with the MCP builder</div><div class="detail">When to hand-write and when to let the builder generate the skeleton.</div></li>
-      <li><div class="time">1:40–2:00</div><div class="what">Publish and wrap-up</div><div class="detail">Optional: publish to the official registry or npm.</div></li>
+      <li><div class="time">1:40–2:00</div><div class="what">Publish and wrap-up</div><div class="detail">Optional: publish to npm, then list it in the official MCP Registry (in preview) with <code>mcp-publisher</code>.</div></li>
     </ul>
   </section>
 
@@ -85,7 +85,7 @@
       <div class="card">
         <span class="badge track-eng">Engineering track</span>
         <h3 style="margin-top:14px">Build it</h3>
-        <p>Read <code>sample-project/src/index.ts</code>, add the <code>grade_readability</code> tool, run <code>npm run build</code>, register with <code>claude mcp add doc-quality-checker</code>, and verify with <code>/mcp</code>. Optionally rebuild as <code>style-guide-enforcer</code> and publish.</p>
+        <p>Read <code>sample-project/src/index.ts</code>, run <code>npm install</code>, add the <code>grade_readability</code> tool, run <code>npm run build</code>, register with <code>claude mcp add doc-quality-checker -- node /absolute/path/to/sample-project/dist/index.js</code>, and verify with <code>claude mcp list</code> and <code>/mcp</code>. Optionally try the finished <code>style-guide-enforcer</code> and publish it.</p>
       </div>
       <div class="card">
         <span class="badge track-writers">Writers' track</span>
@@ -101,11 +101,11 @@
     <div class="compare">
       <div class="col cli">
         <h4>Claude Code (as written)</h4>
-        <p class="small">Edit the server, <code>npm run build</code>, then <code>claude mcp add doc-quality-checker -- node dist/index.js</code> and confirm with <code>/mcp</code>.</p>
+        <p class="small">Edit the server, run <code>npm install</code> and <code>npm run build</code>, then <code>claude mcp add doc-quality-checker -- node /absolute/path/to/sample-project/dist/index.js</code> and confirm with <code>claude mcp list</code> and <code>/mcp</code>. Use the full path: a relative path fails when Claude starts the server.</p>
       </div>
       <div class="col web">
         <h4>Claude.ai web interface</h4>
-        <p class="small">Use the browser to <em>understand and draft</em> the code—paste the server source and ask Claude to explain it, or to write the new tool for you to copy into your editor. <b>Running</b> the local server still needs Claude Desktop or Claude Code. Published remote servers can later be added as Connectors.</p>
+        <p class="small">Use the browser to <em>understand and draft</em> the code—paste the server source and ask Claude to explain it, or to write the new tool for you to copy into your editor. <b>Running</b> the local server still needs Claude Desktop or Claude Code. Only servers deployed as remote HTTP servers can be added to Claude.ai as custom Connectors; a local stdio server published to npm cannot.</p>
       </div>
     </div>
   </section>
@@ -114,8 +114,9 @@
     <p class="section-label">Homework</p>
     <h2>Before day 7</h2>
     <ul>
-      <li>Expose your own style guide as a resource through the server, or connect a ready-made documentation server and use it in a skill.</li>
+      <li>Add the <code>extract_api_endpoints</code> tool, and expose your style guide as a resource with <code>server.registerResource</code>, or connect a ready-made documentation server and use it in a skill.</li>
       <li>Bring a résumé—PDF, Word, or plain text—for the day-7 capstone.</li>
+      <li>Do the <a href="day-7.html">pre-reading and setup</a> for Day 7 first (about 15 minutes).</li>
     </ul>
   </section>
 

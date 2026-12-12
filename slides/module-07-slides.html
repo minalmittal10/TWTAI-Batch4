@@ -375,7 +375,59 @@
       .slide-body h1 { font-size: 1.4rem; }
       .header-title { display: none; }
     }
+  
+    /* ── Dark theme ── */
+    :root { color-scheme: light; }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-light: rgba(96, 165, 250, 0.14);
+      --accent-2: #34d399;
+      --line: #334155;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.55);
+      --level-bg: rgba(148, 163, 184, 0.16);
+      --level-text: #e2e8f0;
+      --level-border: #64748b;
+      --code-bg: #0b1220;
+      --code-text: #e2e8f0;
+    }
+    [data-theme="dark"] body { background: linear-gradient(135deg, #0b1020 0%, #0f172a 50%, #0b1a1a 100%); }
+    [data-theme="dark"] .slide::before { background: radial-gradient(circle, rgba(96,165,250,0.12) 0%, transparent 70%); }
+    [data-theme="dark"] .slide-body tr:nth-child(even) td { background: rgba(148, 163, 184, 0.07); }
+    [data-theme="dark"] .slide-body code { background: #0b1220; color: #f9a8d4; border-color: #334155; }
+    [data-theme="dark"] .slide-body pre.code-block code { background: transparent; border: none; color: inherit; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover { background: #93c5fd; border-color: #93c5fd; color: #0f172a; }
+    [data-theme="dark"] kbd { background: #0b1220; border-color: #475569; }
+    [data-theme="dark"] .notes-overlay { background: rgba(0, 0, 0, 0.7); }
+
+    .theme-toggle {
+      margin-left: 0.6rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .header-right { display: flex; align-items: center; }
   </style>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('twt-theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
 </head>
 <body>
   <header class="header">
@@ -383,7 +435,10 @@
       <span class="brand">AIDM</span>
       <span class="header-title">Module 7 Slides: Capstone Build — Portfolio From a Résumé</span>
     </div>
+    <div class="header-right">
     <div class="level-badge">🟠 Advanced</div>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle theme (T)">🌙 Dark</button>
+    </div>
   </header>
 
   <main class="stage" id="stage">
@@ -411,15 +466,16 @@
 
     <section class="slide" id="slide-3">
       <div class="slide-number">3 / 18</div>
-      <div class="slide-body"><h1>Today: Résumé → Live Portfolio</h1>
+      <div class="slide-body"><h1>Today: Your Live Portfolio</h1>
 <ol>
-<li>Lock down the <strong>mental model</strong>: skill vs. agent vs. plugin vs. MCP server</li>
-<li>Turn your résumé into <strong><code>resume.json</code></strong> (JSON Resume schema)</li>
-<li>Generate a <strong>static site</strong> that renders from your data</li>
-<li>Build a <strong><code>portfolio-builder</code> agent</strong></li>
-<li><strong>Connect LinkedIn</strong> + <strong>deploy to GitHub Pages</strong></li>
+<li>Recap the <strong>building blocks</strong>: skill, agent, hook, MCP server, plugin (10 min)</li>
+<li>Turn your résumé into <strong><code>resume.json</code></strong>, then edit it for truth (20 min)</li>
+<li>Direct the <strong><code>portfolio-builder</code> agent</strong> and review the site (25 min)</li>
+<li><strong>Publish to GitHub Pages</strong> from the browser (15 min)</li>
+<li>Write your <strong><code>CLAUDE.md</code></strong> (15 min)</li>
+<li>Polish, peer review, and start your Day 8 presentation (25 min)</li>
 </ol>
-<p><strong>End state:</strong> a real URL for your résumé.</p>
+<p><strong>End state:</strong> a real URL for your résumé, and a draft of your capstone presentation.</p>
 </div>
     </section>
 
@@ -612,7 +668,7 @@ claude mcp add about-me -- node "$(pwd)/dist/index.js"</code></pre>
 
     <section class="slide" id="slide-17">
       <div class="slide-number">17 / 18</div>
-      <div class="slide-body"><h1>Before the Showcase</h1>
+      <div class="slide-body"><h1>Before Day 8</h1>
 <table>
 <thead><tr><th>Item</th><th>Required</th></tr></thead>
 <tbody>
@@ -621,7 +677,7 @@ claude mcp add about-me -- node "$(pwd)/dist/index.js"</code></pre>
 <tr><td><code>/parse-resume</code> skill</td><td>✅</td></tr>
 <tr><td><code>portfolio-builder</code> agent</td><td>✅</td></tr>
 <tr><td><code>CLAUDE.md</code> for the repo</td><td>✅</td></tr>
-<tr><td>5-min demo: change resume.json live</td><td>✅</td></tr>
+<tr><td>Capstone deck (3 slides) and demo video (2 min or less)</td><td>✅</td></tr>
 </tbody></table>
 </div>
     </section>
@@ -639,7 +695,7 @@ claude mcp add about-me -- node "$(pwd)/dist/index.js"</code></pre>
 <li><input type="checkbox"  disabled> Deploy to GitHub Pages with a public URL</li>
 <li><input type="checkbox"  disabled> Write a <code>CLAUDE.md</code>; explain Cursor rules' glob scoping</li>
 </ul>
-<p><strong>Next: Showcase — present your portfolio and certify →</strong></p>
+<p><strong>Next: Day 8, a 15-minute refresh and capstone presentations →</strong></p>
 </div>
     </section>
   </main>
@@ -679,6 +735,22 @@ claude mcp add about-me -- node "$(pwd)/dist/index.js"</code></pre>
       if (e.key === 'Home') { e.preventDefault(); show(0); }
       if (e.key === 'End') { e.preventDefault(); show(total - 1); }
     });
+
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('twt-theme', next); } catch (e) {}
+      syncThemeButton();
+    }
+    function syncThemeButton() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.getElementById('theme-toggle').textContent = dark ? '☀️ Light' : '🌙 Dark';
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 't' && !e.metaKey && !e.ctrlKey && !e.altKey) toggleTheme();
+    });
+    syncThemeButton();
 
     show(0);
   </script>

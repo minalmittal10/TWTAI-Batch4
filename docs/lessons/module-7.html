@@ -36,7 +36,10 @@
 
 ## 🟠 Advanced Level (Upper)
 
-**Duration:** 2 hours core (+55 min optional LSP track) | **Prerequisite:** Modules 1–6
+**Duration:** 2 hours | **Prerequisite:** Modules 1–6
+
+
+> **Batch 4 schedule: Day 7.** Day 7 is the whole two-hour session for this module, and it follows the writers' track agenda ([writers' Module 7](../07-capstone-writers/lesson.md)). If you're on the engineering track, use this lesson as self-paced depth: the hand-written site, the Claude.ai Portfolio Studio artifact, LinkedIn sign-in, the `about-me` MCP server, and model tuning. Day 8 is a 15-minute refresh of the whole course, followed by capstone presentations.
 
 ---
 
@@ -55,17 +58,17 @@ By the end of Module 7, you will be able to:
 - Generate a **static portfolio site** (HTML/CSS/JS) that renders from `resume.json`
 - Build a `portfolio-builder` **agent** that regenerates the whole site from your data
 - Add **Sign in with LinkedIn** and import your work experience from a LinkedIn data export
+- Use an **artifact in Claude.ai** (Portfolio Studio) to import a PDF into `resume.json`, add projects and links, and publish to GitHub
 - **Deploy** to GitHub Pages and get a public URL
-- **Explain and build an LSP server** — the fifth extension mechanism, and the only one that isn't Claude-specific
 - **Tune the model** with `CLAUDE.md`, Cursor rules, and context/cost optimizations
 
 ---
 
 
 
-## The Five Building Blocks — A Complete Mental Model (20 min)
+## The Four Building Blocks — A Complete Mental Model (20 min)
 
-Across this program you've met several things that all "extend the AI." By now they can blur together. Before you build, lock down what each one *is*, when to reach for it, and how they **compose** into one system — because your portfolio uses four of the five.
+Across this program you've met several things that all "extend the AI." By now they can blur together. Before you build, lock down what each one *is*, when to reach for it, and how they **compose** into one system — because your portfolio uses all four.
 
 ### The one-line definitions
 
@@ -75,8 +78,7 @@ Across this program you've met several things that all "extend the AI." By now t
 | **Skill** (slash command) | A reusable **prompt** — instructions the model follows. No new capabilities, just a repeatable *way of thinking*              | You (`/name`) or the model auto-triggers by description | `.claude/commands/*.md` or `skills/*/SKILL.md` |
 | **Agent** (subagent)      | An **isolated worker** with its own context window, tool permissions, and model — for a delegated multi-step job              | The model delegates to it, or you name it               | `.claude/agents/*.md`                          |
 | **MCP server**            | A **program or URL** that gives the AI genuinely new *capabilities* — tools (actions), resources (data), prompts              | The model calls its tools; you connect it               | External process / remote URL (`.mcp.json`)    |
-| **Plugin**                | A **distributable bundle** of the above — commands + skills + agents + hooks + MCP servers + LSP servers, shipped as one unit | You install it from a marketplace                       | A repo listed in a marketplace                 |
-| **LSP server**            | A **language server** giving real-time code intelligence — live diagnostics, go-to-definition, type info                      | Nobody "calls" it; it pushes automatically as you edit  | A separate binary, configured by `.lsp.json`   |
+| **Plugin**                | A **distributable bundle** of the above — commands + skills + agents + hooks + MCP servers, shipped as one unit | You install it from a marketplace                       | A repo listed in a marketplace                 |
 
 
 
@@ -84,23 +86,23 @@ Across this program you've met several things that all "extend the AI." By now t
 ### The mental model in one picture
 
 ```
-        ┌─────────────────────── PLUGIN (the shipping container) ───────────────────────┐
-        │                                                                                │
-        │  SKILLS         AGENTS          HOOKS          MCP SERVERS      LSP SERVERS    │
-        │  (how to        (who does the  (when things   (what's newly    (what the code  │
-        │   think)         delegated      auto-fire)     possible)        already says)  │
-        │     │             work)                            │                │         │
-        │     ▼               ▼                              ▼                ▼         │
-        │  a repeatable   an isolated    run on save /   tools (actions)  live errors    │
-        │  prompt         context +      commit / etc.   resources (data) definitions    │
-        │                 model                          prompts          type info      │
-        └────────────────────────────────────────────────────────────────────────────────┘
+        ┌─────────────── PLUGIN (the shipping container) ───────────────┐
+        │                                                                │
+        │  SKILLS         AGENTS          HOOKS          MCP SERVERS     │
+        │  (how to        (who does the  (when things   (what's newly   │
+        │   think)         delegated      auto-fire)     possible)       │
+        │     │             work)                            │           │
+        │     ▼               ▼                              ▼           │
+        │  a repeatable   an isolated    run on save /   tools (actions) │
+        │  prompt         context +      commit / etc.   resources (data)│
+        │                 model                          prompts         │
+        └────────────────────────────────────────────────────────────────┘
                      ▲                                              ▲
          CLAUDE.md / Cursor rules                        Model settings & caching
          (always-on behavior & context)                 (which model, how cheap)
 ```
 
-**Read it this way:** a *skill* changes **how** the model thinks. An *MCP server* changes **what** the model can do. An *agent* is **who** you hand a big job to. An *LSP server* changes **what the model already knows** about your code without reading it. A *plugin* is **how you ship** it all. And `CLAUDE.md` / Cursor rules sit underneath as **always-on** context.
+**Read it this way:** a *skill* changes **how** the model thinks. An *MCP server* changes **what** the model can do. An *agent* is **who** you hand a big job to. A *plugin* is **how you ship** it all. And `CLAUDE.md` / Cursor rules sit underneath as **always-on** context.
 
 ### The decision that trips everyone up
 
@@ -110,11 +112,10 @@ Across this program you've met several things that all "extend the AI." By now t
 | "I keep typing the same complex instructions"                         | **Skill**      | It's a prompt you want to reuse — no new capability needed              |
 | "This is a big, multi-step job I want to hand off"                    | **Agent**      | It needs its own context so it doesn't clutter yours                    |
 | "The AI *literally cannot do this* — read a file format, call an API" | **MCP server** | Only real code gives new capabilities                                   |
-| "Claude keeps grepping for a function it could jump straight to"      | **LSP server** | Code intelligence comes from a language server, not from more prompting |
 | "My whole team should get all of this with one install"               | **Plugin**     | Bundling + a marketplace is the distribution mechanism                  |
 
 
-> **The single most useful heuristic:** *If you can accomplish it by writing better instructions, it's a skill. If it requires touching a system outside the chat, it's an MCP server. If it's a large delegated job, it's an agent. If it's a fact about your code that a compiler already knows, it's an LSP server. If you need to distribute it, it's a plugin.*
+> **The single most useful heuristic:** *If you can accomplish it by writing better instructions, it's a skill. If it requires touching a system outside the chat, it's an MCP server. If it's a large delegated job, it's an agent. If you need to distribute it, it's a plugin.*
 
 
 
@@ -498,6 +499,93 @@ Pages redeploys automatically within a minute. **Your résumé is now a living, 
 
 
 
+## Create Artifacts in Claude.ai: Your Portfolio Studio (25 min)
+
+Everything so far ran in Claude Code. You can also run the whole portfolio workflow from the browser, in one **artifact** that you keep using after the course. An **artifact** is a standalone page or small app that Claude.ai runs in a panel beside the chat.
+
+### What the Portfolio Studio does
+
+The worked example includes [`portfolio-studio.html`](./portfolio-example/portfolio-studio.html), a single-file artifact with four tabs:
+
+| Tab | What it does |
+|---|---|
+| **1 Import** | Gives you a prompt to convert your PDF to `resume.json` in the chat, then loads the result. Can also convert in-page if the sandbox allows it. |
+| **2 Edit** | Form editor for every field. **Add projects**, sample-work links, profile links, skills, and details. |
+| **3 Preview** | Renders the portfolio with the same header, hero, and footer style as the course site. Download `index.html` and `resume.json`. |
+| **4 Publish** | Pushes both files to your GitHub repo (Pages hosts it). Also loads `resume.json` back from the repo so you can update later. |
+
+`resume.json` stays the single source of truth. The artifact is the tool you use to change it.
+
+### Set it up
+
+1. Sign in at [claude.ai](https://claude.ai). In **Settings → Capabilities**, confirm **Artifacts** is on. If you can't find it, your organization may have disabled it.
+2. Open `portfolio-studio.html`, copy its contents, and start a new chat with:
+
+   > Before you create anything, ask me for my first name and wait for my answer. Then create this as an HTML artifact exactly as written, except set `const STUDIO_OWNER = ""` to my first name. Do not change anything else.
+   > (paste the file)
+
+   Claude asks for your name, and the Studio's header and welcome line then use it, for example "Priya's Portfolio Studio". If you skip this, the Studio picks up your name from `resume.json` once you load it.
+
+3. Use the artifact's **Copy** button or version history if you later want to save or roll back the Studio itself.
+
+### Run it
+
+1. **Import.** Select **Copy prompt** (Option A), attach your résumé PDF in the chat, paste the prompt, and send. Copy the JSON Claude returns and paste it into the Studio's last box, then select **Use this JSON**. (Option B converts the PDF inside the artifact, but the sandbox often blocks that call.) Open the **Edit** tab and check every date, number, and title against the PDF. Claude is told not to invent facts, but you are the editor.
+2. **Add what a PDF doesn't have.** In **Projects and sample work**, select **Add a project**. Give each a name, a link, a short description, and outcomes. Add profile links (LinkedIn, GitHub, a blog) under **Profile**.
+3. **Preview.** Review the site the way you review a doc: facts, tone, broken links.
+4. **Publish.** Open the **Publish** tab and enter your GitHub username, repository name, and branch. The tab then builds your links:
+   - a link to create the repo if it doesn't exist;
+   - a link to the token page with the name, 1-day expiry, and **Contents: read and write** already filled in;
+   - a link to your repo's **Settings → Pages**.
+
+   On the token page, choose **Only select repositories** and pick your portfolio repo. Generate the token, copy it once, paste it into the Studio, and select **Publish**. Your site appears at `https://<username>.github.io/<repo>/` within a minute or two. Delete the token afterwards.
+
+   No token? Skip this step and use the download-and-upload route below.
+
+### Keep it updated
+
+Whenever something changes (a new role, a new project):
+
+1. Open the Studio artifact. Enter your repo details.
+2. Select **Load resume.json from repo**.
+3. Edit, preview, and **Publish** again.
+
+The repository is your storage. Nothing is saved inside the artifact between visits, so always publish or download before you close it.
+
+### Read this before you create a token
+
+A personal access token (PAT) is a password for your repo. Whoever holds it can change that repo until it expires.
+
+- **Never share it.** Don't paste it into a chat (including this one), email, document, issue, commit, or screenshot. Don't ask anyone to "just try it" with yours.
+- **Never store it.** Keep it out of `resume.json`, the repo, and the artifact's code. Don't publish or share the artifact while a token is typed into it. The Studio holds it in memory only, so a refresh clears it.
+- **Limit it.** One repository, **Contents: read and write** only, 1-day expiry.
+- **Delete it when you're done** at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens). If it leaks, delete it immediately.
+- Anything you publish is public. Don't put secrets or private contact details in `resume.json`.
+
+### If the artifact can't reach GitHub
+
+Whether an artifact may call `api.github.com` depends on your Claude.ai plan and your organization's settings. If **Publish** or **Load** fails with a network error:
+
+1. Use **Download index.html** and **Download resume.json** in the Preview tab.
+2. On GitHub, open your repo and select **Add file → Upload files**. Drop in both files and commit.
+3. To update later, paste your saved `resume.json` into the **Import** tab (**Already have a resume.json?**), edit, and download again.
+
+The in-page PDF conversion (Option B) can fail with "Failed to fetch" for the same reason. Option A, converting in the chat, doesn't depend on the artifact's network access.
+
+### Artifacts versus the Claude Code build
+
+| Portfolio Studio (artifact) | Claude Code build (Steps 1–4) |
+|---|---|
+| Browser only, no terminal, no local files | Skill + agent in a Git repo on your machine |
+| One generated `index.html` with your data embedded | `index.html` + `app.js` that fetch `resume.json` |
+| Best for keeping the site current | Best for learning the skill and agent primitives |
+
+Both produce a live GitHub Pages site from the same `resume.json`.
+
+---
+
+
+
 ## Bonus: An `about-me` MCP Server Others Can Install (15 min)
 
 Your site is something people *look at*. An MCP server is something their *AI can query*. Ship both and your résumé becomes queryable: a recruiter who adds your server can ask their own Claude *"What's this person's experience with API documentation?"* and get a grounded, factual answer — straight from your `resume.json`.
@@ -540,272 +628,6 @@ claude mcp add about-me -- npx -y about-me-aman
 ```
 
 > **Portfolio power move:** bundle the `/parse-resume` skill + `portfolio-builder` agent into a **plugin**, and publish the `about-me` server to the registry. Now you can hand a colleague *one install* that builds their portfolio — and your own résumé is discoverable by any MCP-capable AI. That's the whole program in one artifact.
-
----
-
-
-
-## Code Intelligence: LSP Servers (25 min)
-
-The fifth building block, and the one most people never touch. It's also the only one in this program that **isn't a Claude concept at all.**
-
-### What LSP actually is
-
-**Language Server Protocol** is an open standard Microsoft published in 2016 and now stewards publicly. It solves an M×N problem: before LSP, supporting *N* languages in *M* editors meant writing M×N integrations. LSP makes it M+N — each language writes **one** server, each editor writes **one** client.
-
-The same `pyright-langserver` binary powers Python IntelliSense in VS Code, Cursor, Neovim, Zed, JetBrains, Sublime, Emacs, and Claude Code. Nobody rewrote it for any of them.
-
-
-| Tool                               | Speaks LSP?                                                          |
-| ---------------------------------- | -------------------------------------------------------------------- |
-| VS Code, Cursor, Windsurf          | ✅ Native — LSP was designed for VS Code                              |
-| Neovim, Zed, Sublime, Emacs, Helix | ✅ Built-in clients                                                   |
-| JetBrains (IntelliJ, PyCharm…)     | ✅ Supported alongside their own native engines                       |
-| **Claude Code**                    | ✅ Via a plugin's `.lsp.json`                                         |
-| GitHub Copilot                     | ⚠️ Consumes its *host editor's* LSP data; isn't itself an LSP client |
-
-
-An LSP server you write is portable. A Claude **skill** or **MCP server** is not — an MCP server needs an MCP-capable host; a language server runs in any LSP editor, unchanged.
-
-### The idea underneath: a symbol graph
-
-Here's the thing to actually internalize, because everything else follows from it.
-
-**LSP is not "a channel for putting squiggly lines in a file." It is a protocol for exposing a *symbol graph* over a structured document.**
-
-A symbol graph has two kinds of node:
-
-- **Definitions** — a place where a name is introduced. A function, a class, a type, a heading.
-- **References** — a place where that name is used. A call site, an import, a link.
-
-Once a server has built that graph, every capability in the protocol is just a different *query* against it:
-
-
-| Query                                | What it asks the graph                                           |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| `textDocument/definition`            | This reference — where's its definition?                         |
-| `textDocument/references`            | This definition — where are all its references?                  |
-| `textDocument/documentSymbol`        | What definitions live in this one file?                          |
-| `workspace/symbol`                   | Find a definition by name, anywhere in the project               |
-| `textDocument/hover`                 | Tell me about the symbol under the cursor                        |
-| `textDocument/completion`            | What symbols are valid at this position?                         |
-| `textDocument/rename`                | Change this definition **and every reference to it**, atomically |
-| `textDocument/publishDiagnostics`    | What does the graph prove is broken?                             |
-| `callHierarchy/*`, `typeHierarchy/*` | Walk the graph transitively                                      |
-
-
-Notice that **diagnostics come last, and they're derivative.** An unresolved reference is a broken edge in the graph. A type error is a mismatch between what a definition promises and what a reference expects. Squiggles are an *output* of understanding, not the point of it.
-
-> **🟠 Advanced Insight:** This is the test for whether something belongs in an LSP server. *Does my document have definitions and references?* If yes, LSP is the right shape and you'll get seven capabilities from one index. If no — if you just want to annotate a file with a computed number — you're using the diagnostic channel as a generic notification pipe, and a **hook** is the honest tool for that job.
-
-
-
-### How it works on the wire
-
-A language server is a **separate process**. The editor launches it and they exchange **JSON-RPC 2.0** messages over stdin/stdout, each framed with a `Content-Length` header. That's the whole transport — no HTTP, no sockets (unless you opt into `transport: "socket"`).
-
-```
-Editor (client)                          Language server (process)
-     │                                              │
-     │  ──── initialize ──────────────────────────► │  root path; "what can you do?"
-     │  ◄─── capabilities ───────────────────────── │  "definition, references, hover, …"
-     │                                              │      ← builds its index here
-     │  ──── textDocument/didOpen ────────────────► │  full file contents
-     │  ◄─── publishDiagnostics ─────────────────── │  server-initiated, unprompted
-     │                                              │
-     │  ──── textDocument/didChange ──────────────► │  you typed something
-     │  ◄─── publishDiagnostics ─────────────────── │  re-derived from the updated graph
-     │                                              │
-     │  ──── textDocument/definition ─────────────► │  "what's at line 12, col 4?"
-     │  ◄─── Location ───────────────────────────── │  file + line of the definition
-     │                                              │
-     │  ──── shutdown / exit ─────────────────────► │
-```
-
-Three things to notice:
-
-1. **Diagnostics are pushed, not pulled.** The server volunteers them; nothing has to ask.
-2. **The server owns the document state.** The editor streams edits; the server maintains its own copy and re-analyzes.
-3. `initialize` **is where the index gets built.** That's why a big Java project takes a while before go-to-definition starts working.
-
-
-
-### The real use cases
-
-Where a language server genuinely earns its keep:
-
-**1. Compiled and typed languages — the classic case.** `gopls`, `rust-analyzer`, `pyright`, `typescript-language-server`, `clangd`. Type errors without a build, refactors that can't miss a call site.
-
-**2. Any language, for navigation alone.** Even in untyped code, "find all references to this function" beats a `grep` that also matches a comment, a string literal, and a similarly named method on a different class.
-
-**3. Configuration and schema-driven formats.** `yaml-language-server` validates against JSON Schema — this is what gives you OpenAPI autocomplete and inline spec errors in an editor. Also Terraform (`terraform-ls`), Kubernetes manifests, and JSON with `$schema`.
-
-**4. Prose and documentation.** This surprises people, and it's the one most relevant to this program:
-
-
-| Server                                                 | What it does                                                        |
-| ------------------------------------------------------ | ------------------------------------------------------------------- |
-| `[marksman](https://github.com/artempyanykh/marksman)` | Markdown LSP — link completion, go-to-definition, backlinks, rename |
-| `[markdown-oxide](https://oxide.md/)`                  | Markdown LSP with wikilink and daily-note support                   |
-| `[vale-ls](https://vale.sh/)`                          | The Vale prose linter, exposed over LSP                             |
-| `[ltex-ls](https://valentjn.github.io/ltex/)`          | LanguageTool grammar checking for Markdown, LaTeX, AsciiDoc         |
-| `[harper-ls](https://writewithharper.com/)`            | Fast offline grammar checker as a language server                   |
-
-
-These are legitimate because **prose with cross-references has a symbol graph too.** A heading is a definition; a link to `#that-heading` is a reference. Everything follows.
-
-**5. Domain-specific languages.** Protobuf, GraphQL SDL, SQL, Dockerfile, shell (`bash-language-server`). If your team has an internal DSL, this is the case where writing your own is genuinely worth it.
-
-### Using LSP effectively in Claude Code
-
-Here's what differs from every other editor. In VS Code, LSP output goes to **a human** — a red squiggle, a hover tooltip. In Claude Code, it goes to **Claude**.
-
-**What Claude can do with a running language server:**
-
-- Jump to a symbol's definition
-- Find all references to a symbol
-- Get type information at a position
-- List symbols in a file
-- Search for a symbol by name across the workspace
-- Find implementations of an interface
-- Trace call hierarchies
-
-**And what happens without being asked:** after every edit Claude makes, type errors and warnings are injected into its context automatically. No build step, no test run, no `npx tsc` round-trip.
-
-**Why it saves tokens rather than costing them.** This is the counterintuitive part and the reason Anthropic lists code-intelligence plugins under *cost optimization*. A single "go to definition" replaces a `Grep` plus reading three or four candidate files. Symbol lookups substitute for broad file reads, so **net context usage goes down**.
-
-#### The practical playbook
-
-1. **Install the binary first, the plugin second.** The plugin only configures the connection — it never installs the server. Skip step one and `/plugin` → **Errors** shows `Executable not found in $PATH`.
-  ```bash
-   npm install -g typescript-language-server typescript
-  ```
-   If the marketplace isn't found: `/plugin marketplace add anthropics/claude-plugins-official`. If the plugin isn't found, your local copy is stale: `/plugin marketplace update claude-plugins-official`.
-2. **Verify it's actually running.** `/reload-plugins` prints a count — look for `1 plugin LSP server`. A server that fails to *start* appears in the `/plugin` **Errors** tab. A server with an *invalid config* is skipped **silently** — `claude --debug` is the only place that says why.
-3. **Enable it for the whole team, not just yourself.** Add the plugin to the `enabledPlugins` project setting in `.claude/settings.json` so every clone of the repo gets it.
-4. **Pair it with context hygiene.** `claudeMdExcludes` and `Read` deny rules keep irrelevant files *out* of context; code intelligence keeps Claude from reading through what remains just to locate a definition. They compose.
-5. **Turn diagnostics off, keep navigation on**, when a legacy repo has thousands of pre-existing warnings that would flood context:
-  ```json
-   { "mypy": { "command": "…", "extensionToLanguage": { ".py": "python" }, "diagnostics": false } }
-  ```
-6. **Watch for extension collisions.** When two enabled servers declare the same extension, the **first registered wins** and the other never starts. `/plugin` shows a warning naming the active one.
-
-**Official plugins:** C/C++ (`clangd-lsp`), C# (`csharp-lsp`), Go (`gopls-lsp`), Java (`jdtls-lsp`), Kotlin (`kotlin-lsp`), Lua (`lua-lsp`), PHP (`php-lsp`), Python (`pyright-lsp`), Rust (`rust-analyzer-lsp`), Swift (`swift-lsp`), TypeScript (`typescript-lsp`).
-
-### Writing your own: `.lsp.json`
-
-Only write one when nothing already exists for your format. The config lives at `.lsp.json` in the plugin root (or inline as `lspServers` in `plugin.json`):
-
-```json
-{
-  "go": {
-    "command": "gopls",
-    "args": ["serve"],
-    "extensionToLanguage": { ".go": "go" }
-  }
-}
-```
-
-`command` and `extensionToLanguage` are the only required fields. Useful optional ones:
-
-
-| Field                                | Why you'd set it                                              |
-| ------------------------------------ | ------------------------------------------------------------- |
-| `env`                                | Environment variables for the server process                  |
-| `diagnostics`                        | `false` keeps navigation but stops auto-injecting diagnostics |
-| `restartOnCrash` / `maxRestarts`     | Crash recovery (defaults: `true`, unbounded)                  |
-| `startupTimeout` / `shutdownTimeout` | Milliseconds to wait on start/stop                            |
-| `initializationOptions` / `settings` | Server-specific configuration                                 |
-
-
----
-
-
-
-### 🛠 Exercise: a language server for your documentation (30 min)
-
-A complete, dependency-free, runnable version is in `[docs-lsp/](./docs-lsp/)`. Read `server.js` — it's ~450 lines and implements seven LSP capabilities.
-
-**The premise.** A documentation set is a symbol graph hiding in plain sight:
-
-```
-  a heading   ══ is a ══►  DEFINITION      ## Authentication  →  #authentication
-  a link      ══ is a ══►  REFERENCE       [auth](./api.md#authentication)
-```
-
-Build that index once and every capability falls out of it:
-
-
-| Capability            | What it gives you in a docs repo                                              |
-| --------------------- | ----------------------------------------------------------------------------- |
-| **Definition**        | Cursor on a link → jump to that heading, in that file, at that line           |
-| **References**        | Cursor on a heading → **every page that links to it**. Backlinks, for free.   |
-| **Document symbols**  | The heading outline of a page, nested by level                                |
-| **Workspace symbols** | Search every heading across the whole docs set                                |
-| **Completion**        | After `](` completes file paths; after `#` completes that file's real anchors |
-| **Hover**             | Preview the target heading and its first two lines without leaving the page   |
-| **Diagnostics**       | Broken links, dead anchors (with "did you mean?"), duplicate headings         |
-
-
-That last one is worth dwelling on. Two `## Authentication` sections mean the second one's anchor is silently `#authentication-1` — so every link written to `#authentication` lands on the first. Nobody catches that by reading. The graph catches it instantly.
-
-**Run it now:**
-
-```bash
-cd modules/07-capstone/docs-lsp
-node probe.js        # watch the protocol against a fixture
-node scan.js         # lint every .md in this repo
-```
-
-`probe.js` is a minimal LSP *client* — it launches the server, sends a scripted conversation, and prints the replies. Seeing both halves of the protocol in one terminal is the fastest way to understand it.
-
-`scan.js` is the same server in batch mode: open every file, collect diagnostics, exit non-zero on errors. **The index doesn't care who's asking** — the graph that answers go-to-definition in your editor also answers "is this docs set internally consistent?" in a pre-commit hook. One implementation, two surfaces.
-
-> **What the first real scan found.** Running `scan.js` against this repo immediately surfaced two `## macOS` headings in `SETUP_GUIDE.md` — meaning the second one's anchor is silently `#macos-1`. Nothing links to it *yet*, which is exactly what makes it dangerous: the first person to add a table of contents will point at `#macos` and land on the wrong section.
->
-> It also found a bug **in the server itself** — twice over. The README quotes link syntax as an example inside backticks, and the parser flagged it as a broken link: fenced blocks were skipped, inline code spans weren't. The obvious fix is a regex, `/`+[^`]`*+/`, blanking each span with spaces of *equal length* so character offsets stay valid.
->
-> That fix was also wrong. CommonMark closes a code span with a backtick run of *exactly* the opening length — which is how a double-backtick span quotes a single-backtick one. On ``[text](./api.md)`` the naive regex masks the delimiters and leaves the link exposed in the middle. It needs a scanner that measures the opening run and searches for a matching close.
->
-> The fixture never caught either one. **Real documents are the test suite for a language server** — a hand-written fixture only contains the mistakes you already thought of. Both cases are now *in* the fixture, so they can't come back.
-
-**Build it yourself in three steps:**
-
-1. **Frame the protocol.** Read stdin, parse `Content-Length: N\r\n\r\n` + N bytes of JSON, dispatch on `method`. Always reply to anything with an `id`, even on error — an unanswered request hangs the client forever. Never reply to a notification.
-2. **Build the index.** On `initialize`, walk the workspace root for `.md` files. For each, extract headings (with GitHub-style anchor slugs) and links (resolved to an absolute path plus optional anchor). **Skip both fenced code blocks and inline code spans** — a docs repo is full of code samples and quoted link syntax, and neither is a real reference. Getting this wrong is the difference between a useful server and one that cries wolf constantly.
-3. **Answer queries against it.** `definition` finds the link under the cursor and returns its target's line. `references` scans every link in the index for ones pointing at the heading under the cursor. Same data, different questions.
-
-**Then extend it** — in rough order of value:
-
-- **A rename code action.** `textDocument/rename` on a heading: change the heading text *and* rewrite every inbound link's anchor in one atomic `WorkspaceEdit`. This is the capability that makes an LSP feel like magic, and it is only possible because you already have the reference graph.
-- **Glossary terms as symbols.** Treat a `glossary.md` entry as a definition and every occurrence of that term elsewhere as a reference. Go-to-definition on domain vocabulary — the highest-value feature for any docs set with house terminology.
-- **Orphan detection.** Flag documents with zero inbound links. In a large docs set, orphans are pages nobody can reach by navigation.
-- **Frontmatter validation.** Parse YAML frontmatter; require `title`, `owner`, `last_reviewed`; warn when `last_reviewed` is older than 12 months.
-- **Style-guide diagnostics.** Flag banned terms or heading capitalization violations — then compare your result against [Vale](https://vale.sh/), and seriously consider just running `vale-ls` instead.
-
-> **Know when *not* to build one.** If `marksman` already does link navigation and `vale-ls` already runs your style guide, wiring those up is a `.lsp.json` and zero code. Write your own only for a format nothing supports, or a rule nothing else can express.
-
-
-
-### LSP vs. MCP — the distinction to hold onto
-
-They're both "a separate process that extends the AI," which is exactly why they get confused:
-
-
-|                   | MCP server                              | LSP server                                      |
-| ----------------- | --------------------------------------- | ----------------------------------------------- |
-| **Who initiates** | The model decides to call a tool        | The server pushes; the editor asks              |
-| **Shape**         | Tools, resources, prompts               | Definitions, references, symbols, diagnostics   |
-| **Mental model**  | A set of *actions*                      | A *graph* over a document                       |
-| **Scope**         | Anything — APIs, databases, the network | Understanding a structured document             |
-| **Portability**   | Needs an MCP-capable host               | Any LSP editor, unchanged                       |
-| **Context cost**  | Adds tool definitions                   | Often *reduces* it — lookups replace file reads |
-| **Standard by**   | Anthropic (2024)                        | Microsoft (2016)                                |
-
-
-**The heuristic:** if the answer requires *acting on the world*, it's MCP. If it's a fact that's already latent in the structure of your files, it's LSP.
-
-Your `about-me` MCP server reaches out to fetch and filter your résumé — an action. A docs language server just makes explicit what your Markdown already encodes.
 
 ---
 
@@ -893,23 +715,18 @@ Before you call the site done:
 1. Which primitive did the most work in your build — the skill, the agent, or plain code? Why?
 2. What's the trade-off you accepted by using OIDC sign-in *plus* a manual data export instead of a live API sync?
 3. What would you bundle into a plugin so a colleague could build their portfolio in one step?
-4. Your `about-me` MCP server and an LSP server are both separate processes that extend the AI. What decides which one a given problem needs?
-5. An LSP server you write runs in Cursor, Neovim, and Claude Code unchanged. An MCP server needs an MCP-capable host. When is that portability worth designing for?
-6. Pick a file format your team owns — an OpenAPI spec, a config schema, a content model. Does it have definitions and references? If so, sketch what go-to-definition and find-references would mean in it.
-7. Code intelligence is listed as a *cost* optimization, not just a quality one. Why does giving Claude more information end up using fewer tokens?
+4. Your `about-me` MCP server gives other people's AI a factual answer about you. What else about your work would be worth exposing that way?
 
 ---
 
 
 
-## Homework — before the showcase
+## Homework — before Day 8
 
 1. **Ship your portfolio** to GitHub Pages and confirm the public URL loads on your phone.
 2. **Populate** `resume.json` with your real experience (via `/parse-resume` and/or `/import-linkedin`).
 3. **Write a** `CLAUDE.md` for the repo (run `/init`, then trim it).
-4. **Install a code-intelligence plugin** for your language and confirm `/reload-plugins` reports at least `1 plugin LSP server`.
-5. **Run** `node probe.js` in `[docs-lsp/](./docs-lsp/)`, then point the server at a real docs folder of your own and fix whatever broken links it finds.
-6. **Prepare a 5-minute demo** for the showcase: show the site, then change `resume.json` live and watch it re-render.
+4. **Prepare your Day 8 capstone presentation** (see `project-guidelines.md`). Day 8 opens with a 15-minute refresh, then the forum is yours.
 
 ---
 
@@ -917,9 +734,9 @@ Before you call the site done:
 
 ## 🟠 Advanced Checklist
 
-Before the showcase, confirm you can:
+Before Day 8, confirm you can:
 
-- [ ] Explain when to use a skill vs. an agent vs. an MCP server vs. an LSP server vs. a plugin, and how they compose
+- [ ] Explain when to use a skill vs. an agent vs. an MCP server vs. a plugin, and how they compose
 - [ ] Convert a résumé into valid `resume.json` (JSON Resume schema) with `/parse-resume`
 - [ ] Render a static site from `resume.json` with no framework and no build step
 - [ ] Build a `portfolio-builder` agent (`name`/`description`/`tools`/`model`) and run it
@@ -927,15 +744,6 @@ Before the showcase, confirm you can:
 - [ ] Import work experience from a LinkedIn data export into `resume.json`
 - [ ] Deploy to GitHub Pages and produce a public URL
 - [ ] Build and connect the `about-me` MCP server so another AI can query your background
-- [ ] Explain what LSP is, why it's an open Microsoft standard rather than a Claude feature, and name three editors that speak it
-- [ ] Explain the **symbol graph** — definitions vs. references — and why diagnostics are derived from it rather than being the point of it
-- [ ] Describe the LSP lifecycle — `initialize` → `didOpen`/`didChange` → `publishDiagnostics` → `shutdown` — and say which messages the *server* initiates
-- [ ] Name a real LSP use case outside programming languages, and the production server that does it
-- [ ] Install a code-intelligence plugin, verify the binary is on `$PATH`, and confirm `/reload-plugins` reports the server
-- [ ] Explain why symbol lookups *reduce* net context usage instead of adding to it
-- [ ] Run or extend `docs-lsp`, and say which LSP request answers "what links to this heading?"
-- [ ] State the MCP-vs-LSP heuristic: acting on the world vs. facts already latent in your files
-- [ ] Say when *not* to write a language server — and name an off-the-shelf one you'd use instead
 - [ ] Write a `CLAUDE.md`; explain Cursor rules' glob scoping
 - [ ] Name three context/cost optimizations and why caching favors stable-content-first</textarea>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
